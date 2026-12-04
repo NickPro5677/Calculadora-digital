@@ -1,75 +1,83 @@
 /* ============================================
-   TOKENS DE DISEÑO COMPARTIDOS (estilo claro tipo Apple)
-   Mismo bloque en Generador-de-contrase-as y Calculadora-digital.
+   INSTRUMENTO DE INGENIERÍA — tokens
+   Lectura clara, teclado táctil, sin ruido visual.
    ============================================ */
 :root {
-  /* Colores */
-  --bg: #f5f5f7;            /* fondo de la página */
-  --card: #ffffff;          /* tarjetas */
-  --fill: #f5f5f7;          /* campos y botones secundarios */
-  --fill-hover: #e8e8ed;
-  --border: #d2d2d7;        /* bordes finos */
-  --text: #1d1d1f;          /* texto principal */
-  --text-2: #6e6e73;        /* texto secundario (gris) */
-  --accent: #0071e3;        /* único acento azul */
-  --accent-hover: #0062c4;  /* más oscuro: mantiene el contraste con texto blanco */
-  --accent-text: #0066cc;   /* azul para TEXTO sobre fondos grises (5.1:1 sobre #f5f5f7) */
-  --on-accent: #ffffff;
-  --success: #1f7a35;       /* verde oscuro: 5.4:1 sobre blanco */
-  --danger: #d70015;
+  --bg-0: #d9e2ec;
+  --bg-1: #e8eef4;
+  --bg-2: #cfd9e4;
+  --bg-grid: rgba(36, 55, 78, 0.07);
+  --panel: #f4f7fa;
+  --panel-edge: #c5d0dc;
+  --readout: #0f1c28;
+  --readout-ink: #d7f7ef;
+  --readout-muted: #6f9e96;
+  --readout-tag: #3dcfb6;
+  --key: #eef3f7;
+  --key-hover: #e1e9f0;
+  --key-edge: #b8c5d3;
+  --key-func: #d7e0ea;
+  --key-func-hover: #c8d4e0;
+  --text: #182433;
+  --text-2: #5a6b7d;
+  --accent: #0f766e;
+  --accent-hover: #0b5f59;
+  --accent-soft: rgba(15, 118, 110, 0.14);
+  --on-accent: #f4fffc;
+  --equal: #134e4a;
+  --equal-hover: #0f3d3a;
+  --danger: #b42318;
+  --focus: #0f766e;
 
-  /* Tipografía del sistema (sin fuentes externas) */
-  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
+  --font: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", "Consolas", monospace;
 
-  /* Espaciado */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --space-7: 48px;
 
-  /* Esquinas */
-  --radius-sm: 12px;
-  --radius: 16px;
-  --radius-lg: 20px;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
 
-  /* Sombras suaves */
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
-  --shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.06), 0 12px 32px rgba(0, 0, 0, 0.08);
-
-  /* Movimiento */
-  --dur: 200ms;
-  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
-
-  /* Foco visible (teclado): azul sólido, contraste 4.7:1 sobre blanco */
-  --focus-ring: 2px solid #0071e3;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.65) inset, 0 10px 28px rgba(24, 36, 51, 0.12);
+  --dur: 180ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --focus-ring: 2px solid var(--focus);
 }
 
-/* ============================================
-   TEMA OSCURO (alternativa con el botón ☀️/🌙)
-   Arranca en claro; el botón pone la clase .dark.
-   ============================================ */
 body.dark {
-  --bg: #000000;
-  --card: #1c1c1e;
-  --fill: #2c2c2e;
-  --fill-hover: #3a3a3c;
-  --fill-strong: #48484a;
-  --border: #38383a;
-  --text: #f5f5f7;
-  --text-2: #a1a1a6;
-  --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-  --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.6);
+  --bg-0: #0b1219;
+  --bg-1: #121b24;
+  --bg-2: #081018;
+  --bg-grid: rgba(125, 211, 192, 0.06);
+  --panel: #18222d;
+  --panel-edge: #2a3948;
+  --readout: #071018;
+  --readout-ink: #d7f7ef;
+  --readout-muted: #5f8f87;
+  --readout-tag: #3dcfb6;
+  --key: #223041;
+  --key-hover: #2c3d50;
+  --key-edge: #35485c;
+  --key-func: #2a3a4b;
+  --key-func-hover: #35485c;
+  --text: #e8eef4;
+  --text-2: #91a3b5;
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-soft: rgba(45, 212, 191, 0.16);
+  --on-accent: #042f2e;
+  --equal: #14b8a6;
+  --equal-hover: #2dd4bf;
+  --danger: #f97066;
+  --focus: #2dd4bf;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 14px 36px rgba(0, 0, 0, 0.45);
 }
 
-/* Gris de las teclas de función (C, ⌫) en tema claro */
-:root { --fill-strong: #e8e8ed; }
-
-/* ============================================
-   RESET Y ESTILOS GLOBALES
-   ============================================ */
 * {
   margin: 0;
   padding: 0;
@@ -78,203 +86,341 @@ body.dark {
 
 body {
   font-family: var(--font);
-  -webkit-font-smoothing: antialiased;
-  background: var(--bg);
   color: var(--text);
   min-height: 100vh;
   min-height: 100dvh;
-  padding: var(--space-4);
   display: flex;
   justify-content: center;
   align-items: center;
-  transition: background var(--dur) var(--ease);
+  padding: var(--space-4);
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  background:
+    linear-gradient(165deg, var(--bg-1) 0%, var(--bg-0) 55%, var(--bg-2) 100%);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+/* Rejilla técnica sutil: atmósfera sin competir con la calculadora */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 35%, transparent 85%);
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 380px;
 }
 
 /* ============================================
-   CONTENEDOR PRINCIPAL - CALCULADORA
+   PANEL PRINCIPAL
    ============================================ */
 .calculator {
-  background: var(--card);
-  padding: var(--space-5);
-  padding-top: 72px; /* Espacio para el botón tema + historial */
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
-  width: 100%;
-  max-width: 360px;
-  position: relative;
-  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
-  animation: fadeIn 250ms var(--ease);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  animation: panelIn 320ms var(--ease) both;
+}
+
+.calc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.brand-mark {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 1.35rem;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  line-height: 1;
+}
+
+.brand-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.brand-name {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.brand-spec {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-2);
+  opacity: 0.85;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-sm);
+  background: var(--key);
+  color: var(--text-2);
+  font-family: var(--font);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.theme-toggle:hover {
+  background: var(--key-hover);
+  color: var(--text);
+}
+
+.theme-toggle svg {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+}
+.theme-toggle .icon-sun { display: none; }
+body.dark .theme-toggle .icon-moon { display: none; }
+body.dark .theme-toggle .icon-sun { display: inline; }
+
+.theme-toggle:focus-visible,
+.btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
 }
 
 /* ============================================
-   HISTORIAL DE OPERACIONES
+   READOUT (pantalla tipo instrumento)
    ============================================ */
+.readout {
+  background: var(--readout);
+  border: 1px solid color-mix(in srgb, var(--readout-tag) 28%, #000);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 108px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), inset 0 -18px 40px rgba(0, 0, 0, 0.28);
+}
+
+.readout-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 1.25rem;
+}
+
+.readout-tag {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--readout-tag);
+  opacity: 0.9;
+}
+
 .history {
-  position: absolute;
-  top: 30px;
-  left: var(--space-5);
-  right: 72px; /* Deja espacio al botón del tema */
-  color: var(--text-2);
+  flex: 1;
+  min-width: 0;
+  color: var(--readout-muted);
   text-align: right;
-  font-size: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-variant-numeric: tabular-nums;
 }
 
-/* ============================================
-   PANTALLA (DISPLAY): números grandes y finos, sin caja
-   ============================================ */
 .display {
   width: 100%;
-  height: 88px;
   background: transparent;
-  color: var(--text);
-  font-family: var(--font);
-  font-size: 3.25rem;
-  font-weight: 300;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums; /* todos los números miden lo mismo */
-  text-align: right;
-  padding: 0 var(--space-1);
   border: none;
-  border-radius: var(--radius-sm);
-  margin-bottom: var(--space-4);
+  color: var(--readout-ink);
+  font-family: var(--font-mono);
+  font-size: clamp(1.85rem, 8vw, 2.65rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  line-height: 1.15;
+  padding: 0;
   cursor: default;
+  caret-color: transparent;
+}
+
+.display.is-updating {
+  animation: readoutPulse 220ms var(--ease);
+}
+
+.display.is-error {
+  color: #ffb4a8;
+  font-size: clamp(1.1rem, 4.5vw, 1.35rem);
+  letter-spacing: 0;
 }
 
 /* ============================================
-   CONTENEDOR DE BOTONES
+   TECLADO
    ============================================ */
 .buttons {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-3);
+  gap: 10px;
 }
 
-/* ============================================
-   BOTONES (todos)
-   ============================================ */
 .btn {
-  height: 64px;
-  border: none;
-  border-radius: var(--radius);
-  font-family: inherit;
-  font-size: 1.5rem;
+  height: 60px;
+  border: 1px solid var(--key-edge);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 1.28rem;
   font-weight: 500;
   cursor: pointer;
   user-select: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background var(--dur) var(--ease), transform 150ms var(--ease), filter var(--dur) var(--ease);
   -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    transform 120ms var(--ease),
+    box-shadow 120ms var(--ease);
 }
 
-/* Al pulsar: se hunde un poquito */
-.btn:active { transform: scale(0.95); }
-
-/* Borde de enfoque solo al usar el teclado (no queda pegado al tocar en el teléfono) */
-.btn:focus-visible,
-.theme-toggle:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: 2px;
+.btn:active {
+  transform: translateY(1px);
 }
 
-/* Números */
-.number, .zero {
-  background: var(--fill);
+.number,
+.zero {
+  background: var(--key);
   color: var(--text);
 }
-.number:hover, .zero:hover { background: var(--fill-hover); }
+.number:hover,
+.zero:hover {
+  background: var(--key-hover);
+}
 
-/* Operadores e igual: el único color de acento */
-.operator, .equal {
+.clear,
+.func {
+  background: var(--key-func);
+  color: var(--text);
+  font-size: 1.1rem;
+}
+.clear:hover,
+.func:hover {
+  background: var(--key-func-hover);
+}
+
+.operator {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--key-edge));
+  color: var(--accent);
+}
+.operator:hover {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border-color: var(--accent);
+}
+
+.operator.is-active {
   background: var(--accent);
+  border-color: var(--accent);
   color: var(--on-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
 }
-.operator:hover, .equal:hover { background: var(--accent-hover); }
 
-/* Limpiar, borrar, % y +/−: gris, para que el azul quede solo en las operaciones */
-.clear, .func {
-  background: var(--fill-strong);
-  color: var(--text);
+.equal {
+  background: var(--equal);
+  border-color: var(--equal);
+  color: var(--on-accent);
+  font-weight: 600;
 }
-.clear:hover, .func:hover { background: var(--fill-hover); }
+.equal:hover {
+  background: var(--equal-hover);
+  border-color: var(--equal-hover);
+}
 
-/* Botón cero: ancho normal. Con ancho doble la última fila tenía 5 botones
-   y el "=" quedaba solo en una fila extra. */
-.zero { grid-column: auto; }
+.zero {
+  grid-column: auto;
+}
 
 /* ============================================
-   BOTÓN DE CAMBIO DE TEMA
-   ============================================ */
-.theme-toggle {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  width: 40px;
-  height: 40px;
-  background: var(--fill);
-  border: none;
-  border-radius: 50%;
-  font-size: 1.15rem;
-  cursor: pointer;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease);
-}
-.theme-toggle:hover { background: var(--fill-hover); }
-.theme-toggle:active { transform: scale(0.92); }
-
-/* ============================================
-   TELÉFONOS (480px o menos)
+   RESPONSIVE
    ============================================ */
 @media (max-width: 480px) {
   body { padding: var(--space-3); }
 
-  .calculator {
-    padding: var(--space-4);
-    padding-top: 64px;
-  }
+  .calculator { padding: var(--space-3); gap: var(--space-3); }
 
-  .history { top: 26px; left: var(--space-4); right: 64px; }
-  .theme-toggle { top: 16px; right: 16px; }
+  .brand-spec { display: none; }
 
-  .display { height: 80px; font-size: 2.75rem; }
-  .buttons { gap: 10px; }
-  .btn { height: 64px; font-size: 1.4rem; }
+  .theme-label { display: none; }
+  .theme-toggle { width: 36px; padding: 0; justify-content: center; }
+
+  .readout { min-height: 96px; padding: var(--space-3); }
+  .buttons { gap: 8px; }
+  .btn { height: 58px; font-size: 1.2rem; }
 }
 
-/* Teléfonos muy pequeños (360px o menos) */
 @media (max-width: 360px) {
-  .calculator { padding: var(--space-3); padding-top: 60px; }
-  .history { left: var(--space-3); }
-  .display { height: 68px; font-size: 2.25rem; }
-  .buttons { gap: var(--space-2); }
-  .btn { height: 56px; font-size: 1.25rem; border-radius: var(--radius-sm); }
+  .brand-mark { font-size: 1.15rem; }
+  .readout { min-height: 88px; }
+  .btn { height: 52px; font-size: 1.1rem; }
+  .clear, .func { font-size: 1rem; }
 }
 
 /* ============================================
-   ANIMACIÓN DE ENTRADA
+   MOVIMIENTO
    ============================================ */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* ============================================
-   REDUCCIÓN DE MOVIMIENTO (Accesibilidad)
-   ============================================ */
+@keyframes readoutPulse {
+  0%   { opacity: 0.55; }
+  100% { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .btn:active, .theme-toggle:active { transform: none; }
+  .btn:active { transform: none; }
 }
