@@ -18,14 +18,17 @@ Hacer cuentas básicas en el navegador, con tema claro u oscuro, y sin instalar 
 
 ## Funciones
 
-- Suma, resta, multiplicación y división, con operaciones encadenadas (`2 + 3 + 4 =` da `9`).
-- Aviso claro al dividir entre cero.
-- Decimales, cambio de signo (±), porcentaje y borrar el último dígito.
-- Resultados redondeados para evitar errores como `0.1 + 0.2 = 0.30000000000000004`.
-- Tema claro/oscuro que se recuerda entre visitas.
-- Línea con la última operación realizada.
-- Vibración al tocar los botones (en teléfonos compatibles).
-- Soporte de teclado en computadora.
+Tres modos (selector en la calculadora):
+
+- **Básica:** suma, resta, multiplicación y división encadenadas (`2 + 3 + 4 =` → `9`), %, ±, decimales.
+- **Científica:** teclado con `sin`, `cos`, `tan`, `log`, `ln`, `√`, `xʸ`, `π`, `e`, paréntesis y DEG/RAD; evalúa expresiones (`(2+3)*4`, `sin(90)`).
+- **Ecuación:** resuelve lineales de una variable, p. ej. `2x+3=11` → `x = 4`.
+
+Común a todos:
+
+- Aviso claro al dividir entre cero / dominio inválido.
+- Resultados redondeados a 8 decimales (evita `0.1 + 0.2 = 0.30000000000000004`).
+- Tema claro/oscuro, última operación en pantalla, vibración y teclado físico.
 
 ## Cómo usarla
 
@@ -42,23 +45,24 @@ git clone https://github.com/NickPro5677/Calculadora-digital.git
 | Tecla | Acción |
 |---|---|
 | `0`–`9`, `.` o `,` | Escribir número / decimal |
-| `+` `-` `*` (o `x`) `/` | Operadores |
-| `Enter` o `=` | Calcular resultado |
+| `+` `-` `*` `/` | Operadores (`x` multiplica en básica/científica; en ecuación es la variable) |
+| `Enter` o `=` | Calcular / evaluar / en ecuación inserta `=` (Enter resuelve) |
 | `Backspace` | Borrar último dígito |
 | `Escape` o `Supr` | Limpiar todo (C) |
-| `%` | Porcentaje |
+| `%` | Porcentaje (modo básica) |
+| `( ) ^` | Paréntesis y potencia (modo científica) |
 
 ## Estructura de archivos
 
 ```text
 Calculadora-digital/
 ├── index.html                 # La página (GitHub Pages)
-├── crates/calc-core/          # Núcleo Rust: operar, redondear, % y ±
+├── crates/calc-core/          # Núcleo Rust: básica, sci, expr, ecuaciones
 ├── scripts/build-wasm.mjs     # Compila Rust → WASM y genera el puente JS
 ├── src/
 │   ├── pkg/                   # Artefactos WASM generados (commiteados)
 │   ├── calc.js                # Puente JS → exports WASM
-│   ├── script.js              # Botones, teclado, tema e historial
+│   ├── script.js              # Modos, teclados, tema e historial
 │   └── style.css              # Diseño y modo responsive
 ├── tests/                     # Pruebas del puente con node --test
 └── .github/workflows/         # CI: cargo test + build WASM + pruebas JS
@@ -68,8 +72,8 @@ Calculadora-digital/
 
 | Cambio | Dónde |
 |---|---|
-| Reglas de cálculo / redondeo | `crates/calc-core/src/lib.rs` → luego `npm run build` |
-| Botones, teclado, tema, historial | `src/script.js`, `index.html` |
+| Cálculo / sci / ecuaciones | `crates/calc-core/src/{lib,sci,expr,linear}.rs` → `npm run build` |
+| Modos y teclados | `src/script.js`, `index.html` |
 | Estilos | `src/style.css` |
 | No editar a mano | `src/pkg/*` (se regeneran) |
 

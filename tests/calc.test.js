@@ -1,7 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-// Carga el WASM embebido y el puente (misma ruta que el navegador).
 require('../src/pkg/calc_core_wasm.js');
 const {
   operar,
@@ -9,6 +8,14 @@ const {
   calcular,
   porcentaje,
   cambiarSigno,
+  sin,
+  cos,
+  sqrt,
+  pow,
+  setAngleMode,
+  evalExpr,
+  solveEquation,
+  solveLinear,
 } = require('../src/calc.js');
 
 test('suma, resta, multiplicación y división', () => {
@@ -56,4 +63,42 @@ test('calcular opera y redondea en un paso', () => {
 test('porcentaje y cambio de signo (núcleo Rust)', () => {
   assert.strictEqual(porcentaje(50), 0.5);
   assert.strictEqual(cambiarSigno(7), -7);
+});
+
+test('funciones científicas DEG', () => {
+  setAngleMode(true);
+  assert.strictEqual(sin(90), 1);
+  assert.strictEqual(cos(0), 1);
+  assert.strictEqual(sqrt(16), 4);
+  assert.strictEqual(pow(2, 3), 8);
+  assert.strictEqual(sqrt(-1), null);
+});
+
+test('evalExpr con paréntesis y potencia', () => {
+  setAngleMode(true);
+  assert.strictEqual(evalExpr('(2+3)*4'), 20);
+  assert.strictEqual(evalExpr('2^3'), 8);
+  assert.strictEqual(evalExpr('sin(90)'), 1);
+  assert.strictEqual(evalExpr('0.1+0.2'), 0.3);
+  assert.strictEqual(evalExpr('1/0'), null);
+});
+
+test('ecuación lineal 2x+3=11', () => {
+  const r = solveEquation('2x+3=11');
+  assert.deepStrictEqual(r, { ok: true, x: 4 });
+});
+
+test('ecuación 3x=9 y -x/2+1=5', () => {
+  assert.strictEqual(solveEquation('3x=9').x, 3);
+  assert.strictEqual(solveEquation('-x/2+1=5').x, -8);
+});
+
+test('ecuación sin solución / infinitas / parse', () => {
+  assert.strictEqual(solveEquation('2=3').error, 'no_solution');
+  assert.strictEqual(solveEquation('2=2').error, 'infinite');
+  assert.strictEqual(solveEquation('2x+').error, 'parse');
+});
+
+test('solveLinear por coeficientes', () => {
+  assert.deepStrictEqual(solveLinear(2, 3, 11), { ok: true, x: 4 });
 });

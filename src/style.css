@@ -119,6 +119,12 @@ body::before {
   z-index: 1;
   width: 100%;
   max-width: 380px;
+  transition: max-width var(--dur) var(--ease);
+}
+
+.app:has(.calculator[data-mode="sci"]),
+.app:has(.calculator[data-mode="eq"]) {
+  max-width: 440px;
 }
 
 /* ============================================
@@ -292,12 +298,105 @@ body.dark .theme-toggle .icon-sun { display: inline; }
 }
 
 /* ============================================
-   TECLADO
+   SELECTOR DE MODO
    ============================================ */
-.buttons {
+.mode-bar {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--key) 70%, transparent);
+}
+
+.mode-btn {
+  height: 34px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-2);
+  font-family: var(--font);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.mode-btn:hover {
+  color: var(--text);
+}
+
+.mode-btn.is-active {
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: 0 1px 2px rgba(24, 36, 51, 0.08);
+}
+
+.mode-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.angle-toggle {
+  flex: 0 0 auto;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--readout-tag) 40%, transparent);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--readout-tag);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.angle-toggle:hover {
+  background: color-mix(in srgb, var(--readout-tag) 12%, transparent);
+}
+
+/* ============================================
+   TECLADOS
+   ============================================ */
+.pad {
+  display: grid;
   gap: 10px;
+}
+
+.pad[hidden] {
+  display: none !important;
+}
+
+.pad-basic {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.pad-sci {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.pad-sci .sci-eq {
+  grid-column: 1 / -1;
+  height: 52px;
+}
+
+.pad-eq {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.pad-eq .eq-equals-token {
+  grid-column: span 1;
+}
+
+.pad-eq .eq-solve {
+  grid-column: span 3;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .btn {
@@ -346,6 +445,10 @@ body.dark .theme-toggle .icon-sun { display: inline; }
   background: var(--key-func-hover);
 }
 
+.pad-sci .func {
+  font-size: 0.92rem;
+}
+
 .operator {
   background: var(--accent-soft);
   border-color: color-mix(in srgb, var(--accent) 35%, var(--key-edge));
@@ -378,6 +481,11 @@ body.dark .theme-toggle .icon-sun { display: inline; }
   grid-column: auto;
 }
 
+.display {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* ============================================
    RESPONSIVE
    ============================================ */
@@ -391,16 +499,24 @@ body.dark .theme-toggle .icon-sun { display: inline; }
   .theme-label { display: none; }
   .theme-toggle { width: 36px; padding: 0; justify-content: center; }
 
+  .mode-btn { font-size: 0.65rem; height: 32px; }
+
   .readout { min-height: 96px; padding: var(--space-3); }
-  .buttons { gap: 8px; }
-  .btn { height: 58px; font-size: 1.2rem; }
+  .pad { gap: 8px; }
+  .btn { height: 54px; font-size: 1.15rem; }
+  .pad-sci .btn { height: 48px; font-size: 0.95rem; }
+  .pad-sci .func { font-size: 0.8rem; }
+  .pad-sci .sci-eq { height: 48px; }
 }
 
 @media (max-width: 360px) {
   .brand-mark { font-size: 1.15rem; }
   .readout { min-height: 88px; }
-  .btn { height: 52px; font-size: 1.1rem; }
-  .clear, .func { font-size: 1rem; }
+  .btn { height: 48px; font-size: 1.05rem; }
+  .clear, .func { font-size: 0.95rem; }
+  .pad-sci {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 /* ============================================

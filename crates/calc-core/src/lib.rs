@@ -1,14 +1,26 @@
 //! Núcleo numérico de la calculadora.
 //!
-//! Aquí vive la lógica crítica (operar / redondear). La UI sigue en JavaScript.
-//! Se exporta como biblioteca nativa (pruebas con `cargo test`) y como WASM
-//! (`cdylib` + `extern "C"`) para el navegador y Node.
+//! Lógica crítica (básica, científica, expresiones y ecuaciones lineales).
+//! Exporta `rlib` para tests y `cdylib` WASM sin wasm-bindgen.
+
+pub mod expr;
+pub mod linear;
+pub mod sci;
+
+pub use expr::{apply_unary, eval_expr};
+pub use linear::{solve_equation, solve_linear, SolveError};
+pub use sci::{
+    cos, inv, is_angle_deg, ln, log10, pow, set_angle_deg, sin, sqrt, square, tan, E, PI,
+};
 
 /// Códigos de operador estables para el ABI WASM (sin strings).
 pub const OP_ADD: u32 = 0;
 pub const OP_SUB: u32 = 1;
 pub const OP_MUL: u32 = 2;
 pub const OP_DIV: u32 = 3;
+
+/// Capacidad del buffer de entrada para expresiones / ecuaciones.
+pub const INPUT_CAP: usize = 512;
 
 /// Realiza una operación binaria. Devuelve `None` si el operador es inválido
 /// o si se divide entre cero.
@@ -69,8 +81,53 @@ pub fn cambiar_signo(n: f64) -> f64 {
 }
 
 // ---------------------------------------------------------------------------
-// ABI WASM / C: sin wasm-bindgen, para builds ligeros y fáciles de actualizar.
-// Los errores (división por 0, op inválida) se señalan con NaN.
+// Buffer de entrada compartido (expresiones / ecuaciones vía WASM).
+// ---------------------------------------------------------------------------
+
+#[allow(dead_code)]
+static mut INPUT_BUF: [u8; INPUT_CAP] = [0; INPUT_CAP];
+#[allow(dead_code)]
+static mut INPUT_LEN: usize = 0;
+
+#[allow(dead_code)]
+fn read_input() -> Option<&'static str> {
+    unsafe {
+        let len = INPUT_LEN.min(INPUT_CAP);
+        std::str::from_utf8(&INPUT_BUF[..len]).ok()
+    }
+}
+
+#[allow(dead_code)]
+fn set_input_from_slice(bytes: &[u8]) -> bool {
+    if bytes.len() > INPUT_CAP {
+        return false;
+    }
+    unsafe {
+        INPUT_BUF[..bytes.len()].copy_from_slice(bytes);
+        INPUT_LEN = bytes.len();
+    }
+    true
+}
+
+/// Códigos de error de ecuación para el ABI (`calc_last_error`).
+pub const ERR_NONE: u32 = 0;
+pub const ERR_PARSE: u32 = 1;
+pub const ERR_NO_SOLUTION: u32 = 2;
+pub const ERR_INFINITE: u32 = 3;
+pub const ERR_MATH: u32 = 4;
+
+#[allow(dead_code)]
+static mut LAST_ERROR: u32 = ERR_NONE;
+
+#[allow(dead_code)]
+fn set_last_error(code: u32) {
+    unsafe {
+        LAST_ERROR = code;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// ABI WASM / C
 // ---------------------------------------------------------------------------
 
 #[cfg(target_arch = "wasm32")]
@@ -101,6 +158,162 @@ mod wasm_abi {
     pub extern "C" fn calc_cambiar_signo(n: f64) -> f64 {
         cambiar_signo(n)
     }
+
+    #[no_mangle]
+    pub extern "C" fn calc_sin(x: f64) -> f64 {
+        sin(x).unwrap_or(f64::NAN)
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_cos(x: f64) -> f64 {
+        cos(x).unwrap_or(f64::NAN)
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_tan(x: f64) -> f64 {
+        tan(x).unwrap_or(f64::NAN)
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_log10(x: f64) -> f64 {
+        log10(x).unwrap_or(f64::NAN)
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_ln(x: f64) -> f64 {
+        ln(x).unwrap_or(f64::NAN)
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_sqrt(x: f64) -> f64 {
+        sqrt(x).unwrap_or(f64::NAN)
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_square(x: f64) -> f64 {
+        square(x)
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_inv(x: f64) -> f64 {
+        inv(x).unwrap_or(f64::NAN)
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_pow(a: f64, b: f64) -> f64 {
+        pow(a, b).unwrap_or(f64::NAN)
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_pi() -> f64 {
+        PI
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_e() -> f64 {
+        E
+    }
+
+    /// 1 = DEG, 0 = RAD
+    #[no_mangle]
+    pub extern "C" fn calc_set_angle_mode(deg: u32) {
+        set_angle_deg(deg != 0);
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_get_angle_mode() -> u32 {
+        if is_angle_deg() {
+            1
+        } else {
+            0
+        }
+    }
+
+    #[no_mangle]
+    #[allow(static_mut_refs)]
+    pub extern "C" fn calc_input_ptr() -> *mut u8 {
+        unsafe { INPUT_BUF.as_mut_ptr() }
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_input_capacity() -> u32 {
+        INPUT_CAP as u32
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_set_input_len(len: u32) {
+        unsafe {
+            INPUT_LEN = (len as usize).min(INPUT_CAP);
+        }
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_eval_expr() -> f64 {
+        set_last_error(ERR_NONE);
+        match read_input().and_then(eval_expr) {
+            Some(v) => v,
+            None => {
+                set_last_error(ERR_MATH);
+                f64::NAN
+            }
+        }
+    }
+
+    /// Resuelve `a·x + b = c`.
+    #[no_mangle]
+    pub extern "C" fn calc_solve_linear(a: f64, b: f64, c: f64) -> f64 {
+        set_last_error(ERR_NONE);
+        match solve_linear(a, b, c) {
+            Ok(x) => x,
+            Err(SolveError::NoSolution) => {
+                set_last_error(ERR_NO_SOLUTION);
+                f64::NAN
+            }
+            Err(SolveError::Infinite) => {
+                set_last_error(ERR_INFINITE);
+                f64::NAN
+            }
+            Err(SolveError::Parse) => {
+                set_last_error(ERR_PARSE);
+                f64::NAN
+            }
+        }
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_solve_equation() -> f64 {
+        set_last_error(ERR_NONE);
+        let Some(s) = read_input() else {
+            set_last_error(ERR_PARSE);
+            return f64::NAN;
+        };
+        match solve_equation(s) {
+            Ok(x) => x,
+            Err(SolveError::Parse) => {
+                set_last_error(ERR_PARSE);
+                f64::NAN
+            }
+            Err(SolveError::NoSolution) => {
+                set_last_error(ERR_NO_SOLUTION);
+                f64::NAN
+            }
+            Err(SolveError::Infinite) => {
+                set_last_error(ERR_INFINITE);
+                f64::NAN
+            }
+        }
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_last_error() -> u32 {
+        unsafe { LAST_ERROR }
+    }
+}
+
+// Helpers usados en tests nativos (escribir al buffer sin WASM).
+#[cfg(test)]
+pub fn test_set_input(s: &str) {
+    set_input_from_slice(s.as_bytes());
 }
 
 #[cfg(test)]
@@ -159,5 +372,11 @@ mod tests {
     fn porcentaje_y_signo() {
         assert_eq!(porcentaje(50.0), 0.5);
         assert_eq!(cambiar_signo(7.0), -7.0);
+    }
+
+    #[test]
+    fn buffer_y_eval() {
+        test_set_input("(2+3)*4");
+        assert_eq!(eval_expr(read_input().unwrap()), Some(20.0));
     }
 }
