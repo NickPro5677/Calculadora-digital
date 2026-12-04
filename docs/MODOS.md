@@ -1,0 +1,81 @@
+# Guía de modos
+
+La calculadora tiene tres modos. El selector está debajo de la cabecera **CALC**. La preferencia se guarda en `localStorage` (`calculatorMode`).
+
+## Básica
+
+Operaciones aritméticas inmediatas, como una calculadora de bolsillo.
+
+- Operadores: `+`, `−`, `×`, `/`
+- Encadenadas: `2 + 3 +` calcula `5` y deja el `+` pendiente
+- `%` divide entre 100; `+/−` cambia el signo
+- `C` limpia todo; `⌫` borra el último dígito
+
+Ejemplo: `8 / 2 =` → `4`
+
+## Científica
+
+Entrada por **expresión**. Las teclas arman un texto que se evalúa al pulsar `=`.
+
+| Teclas | Uso |
+|---|---|
+| `sin` `cos` `tan` | Trigonométricas (según DEG/RAD) |
+| `log` `ln` | Logaritmo base 10 y natural |
+| `√` `x²` `1/x` `xʸ` | Raíz, cuadrado, inverso, potencia (`^`) |
+| `π` `e` | Constantes |
+| `( )` | Paréntesis |
+| DEG / RAD | Botón junto a la etiqueta `EXPR` |
+
+Ejemplos:
+
+- `sin(90)` en DEG → `1`
+- `(2+3)*4` → `20`
+- `2^3` → `8`
+
+El núcleo Rust rechaza dominios inválidos (`sqrt(-1)`, `1/0`, etc.) y muestra **Error**.
+
+## Ecuación
+
+Resuelve **ecuaciones lineales de una variable** (`x`).
+
+1. Arma la ecuación con dígitos, `x`, operadores y un `=` interno.
+2. Pulsa **Resolver** (o `Enter` en teclado).
+
+Formas admitidas (ejemplos):
+
+| Entrada | Resultado |
+|---|---|
+| `2x+3=11` | `x = 4` |
+| `3x=9` | `x = 3` |
+| `x-4=0` | `x = 4` |
+| `-x/2+1=5` | `x = -8` |
+
+Errores posibles:
+
+- **Ecuación inválida** — no se pudo parsear
+- **Sin solución** — p. ej. `2=3`
+- **Infinitas soluciones** — p. ej. `2=2`
+
+No cubre sistemas 2×2 ni ecuaciones no lineales (`x*x=1`).
+
+## Teclado físico
+
+| Tecla | Básica | Científica | Ecuación |
+|---|---|---|---|
+| `0`–`9` `.` `,` | dígitos | dígitos | dígitos |
+| `+ - * /` | operadores | tokens | tokens |
+| `x` | multiplica | multiplica | variable `x` |
+| `Enter` | `=` | evaluar | **Resolver** |
+| `=` | `=` | evaluar | inserta `=` |
+| `Backspace` | borrar | borrar | borrar |
+| `Esc` / `Supr` | limpiar | limpiar | limpiar |
+| `( ) ^` | — | sí | `( )` sí |
+
+## Preferencias
+
+| Clave | Valores |
+|---|---|
+| `calculatorTheme` | `light`, `dark` |
+| `calculatorMode` | `basic`, `sci`, `eq` |
+| `calculatorAngle` | `deg`, `rad` |
+| `operationHistory` | JSON, últimas 50 operaciones |
