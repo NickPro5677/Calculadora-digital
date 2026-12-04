@@ -5,6 +5,7 @@
 **/*.rs.bk
 node_modules/
 www/
+public/
 android/.gradle/
 android/app/build/
 android/build/

@@ -4,9 +4,9 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "build": "node scripts/build-wasm.mjs",
+    "build": "node scripts/build-wasm.mjs && node scripts/prepare-web.mjs",
     "prepare:web": "node scripts/prepare-web.mjs",
-    "build:web": "npm run build && npm run prepare:web",
+    "build:web": "npm run build",
     "cap:sync": "npm run build:web && npx cap sync android",
     "build:apk": "npm run cap:sync && node scripts/build-apk.mjs",
     "test:rust": "cargo test -p calc-core",
