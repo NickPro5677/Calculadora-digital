@@ -101,7 +101,8 @@ function deleteLast() {
  */
 function changeSign() {
   if (currentInput !== '0') {
-    currentInput = (parseFloat(currentInput) * -1).toString();
+    // Núcleo Rust (WASM): cambiar_signo
+    currentInput = cambiarSignoCore(parseFloat(currentInput)).toString();
     display.value = currentInput;
     navigator.vibrate?.(30);
   }
@@ -114,7 +115,8 @@ function changeSign() {
  * Convierte el número actual a su equivalente en porcentaje (divide entre 100)
  */
 function percent() {
-  currentInput = (parseFloat(currentInput) / 100).toString();
+  // Núcleo Rust (WASM): porcentaje + redondeo a 8 decimales
+  currentInput = porcentajeCore(parseFloat(currentInput)).toString();
   display.value = currentInput;
   navigator.vibrate?.(30);
 }
@@ -152,9 +154,10 @@ function calculate() {
 
   let prev = parseFloat(previousInput);
   let current = parseFloat(currentInput);
-  let result = operar(prev, operator, current);
+  // Núcleo Rust (WASM): operar + redondear en un solo paso
+  let result = calcular(prev, operator, current);
 
-  // ✨ Validación especial para división por cero (operar devuelve null)
+  // ✨ Validación especial para división por cero (calcular/operar devuelve null)
   if (result === null) {
     display.value = 'Error: División por 0';
     currentInput = '0';
@@ -163,9 +166,6 @@ function calculate() {
     navigator.vibrate?.(100); // Vibración más larga para indicar error
     return; // Detiene la operación
   }
-
-  // Redondear para evitar errores de precisión flotante
-  result = redondear(result);
   
   // ✨ Guardar operación en historial persistente
   const operation = `${previousInput} ${operator} ${currentInput} = ${result}`;

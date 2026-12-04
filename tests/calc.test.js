@@ -1,6 +1,15 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { operar, redondear } = require('../src/calc.js');
+
+// Carga el WASM embebido y el puente (misma ruta que el navegador).
+require('../src/pkg/calc_core_wasm.js');
+const {
+  operar,
+  redondear,
+  calcular,
+  porcentaje,
+  cambiarSigno,
+} = require('../src/calc.js');
 
 test('suma, resta, multiplicación y división', () => {
   assert.strictEqual(operar(2, '+', 3), 5);
@@ -37,4 +46,14 @@ test('decimales largos se cortan en 8 cifras', () => {
 
 test('redondear también funciona con negativos', () => {
   assert.strictEqual(redondear(-0.1 - 0.2), -0.3);
+});
+
+test('calcular opera y redondea en un paso', () => {
+  assert.strictEqual(calcular(0.1, '+', 0.2), 0.3);
+  assert.strictEqual(calcular(8, '/', 0), null);
+});
+
+test('porcentaje y cambio de signo (núcleo Rust)', () => {
+  assert.strictEqual(porcentaje(50), 0.5);
+  assert.strictEqual(cambiarSigno(7), -7);
 });
