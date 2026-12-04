@@ -36,10 +36,12 @@ El núcleo Rust rechaza dominios inválidos (`sqrt(-1)`, `1/0`, etc.) y muestra 
 
 ## Ecuación
 
-Resuelve **ecuaciones lineales de una variable** (`x`).
+Resuelve **ecuaciones lineales de una variable** (`x`) y muestra el **procedimiento paso a paso**.
 
 1. Arma la ecuación con dígitos, `x`, operadores y un `=` interno.
 2. Pulsa **Resolver** (o `Enter` en teclado).
+3. En pantalla aparece `x = …` y debajo el panel **Procedimiento** con cada paso (reescribir, aislar `x`, dividir, resultado).
+4. Puedes cerrar el panel con **Cerrar**; al editar de nuevo o cambiar de modo se oculta.
 
 Formas admitidas (ejemplos):
 
@@ -50,7 +52,7 @@ Formas admitidas (ejemplos):
 | `x-4=0` | `x = 4` |
 | `-x/2+1=5` | `x = -8` |
 
-Errores posibles:
+Errores posibles (también con pasos parciales cuando aplica):
 
 - **Ecuación inválida** — no se pudo parsear
 - **Sin solución** — p. ej. `2=3`

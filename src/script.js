@@ -12,6 +12,9 @@ const brandSpec = document.getElementById('brandSpec');
 const padBasic = document.getElementById('padBasic');
 const padSci = document.getElementById('padSci');
 const padEq = document.getElementById('padEq');
+const stepsPanel = document.getElementById('stepsPanel');
+const stepsList = document.getElementById('stepsList');
+const stepsClear = document.getElementById('stepsClear');
 const modeButtons = () => document.querySelectorAll('.mode-btn');
 const operatorButtons = () => document.querySelectorAll('.pad-basic .btn.operator[data-op]');
 
@@ -88,11 +91,34 @@ function resetBasicState() {
   syncActiveOperator(null);
 }
 
+function clearStepsPanel() {
+  if (!stepsPanel || !stepsList) return;
+  stepsList.innerHTML = '';
+  stepsPanel.hidden = true;
+}
+
+function showSteps(steps) {
+  if (!stepsPanel || !stepsList) return;
+  stepsList.innerHTML = '';
+  if (!steps || !steps.length) {
+    stepsPanel.hidden = true;
+    return;
+  }
+  steps.forEach((line) => {
+    const li = document.createElement('li');
+    // Quita el prefijo "N. " si ya numeramos con <ol>
+    li.textContent = line.replace(/^\d+\.\s*/, '');
+    stepsList.appendChild(li);
+  });
+  stepsPanel.hidden = false;
+}
+
 function clearAll() {
   resetBasicState();
   exprBuffer = '';
   eqBuffer = '';
   history.textContent = '';
+  clearStepsPanel();
   if (mode === 'basic') setDisplayValue('0');
   else if (mode === 'sci') setDisplayValue('0');
   else setDisplayValue('');
@@ -123,6 +149,7 @@ function setMode(next) {
   resetBasicState();
   exprBuffer = '';
   eqBuffer = '';
+  clearStepsPanel();
   if (next === 'eq') setDisplayValue('');
   else setDisplayValue('0');
 }
@@ -279,6 +306,7 @@ function eqAppend(token) {
     eqBuffer = '';
     shouldResetDisplay = false;
     history.textContent = '';
+    clearStepsPanel();
   }
   // Un solo '=' en la ecuación
   if (token === '=' && eqBuffer.includes('=')) return;
@@ -292,6 +320,7 @@ function eqBack() {
     eqBuffer = '';
     shouldResetDisplay = false;
     history.textContent = '';
+    clearStepsPanel();
   }
   eqBuffer = eqBuffer.slice(0, -1);
   eqShow();
@@ -301,10 +330,12 @@ function eqBack() {
 function eqSolve() {
   if (!eqBuffer || !eqBuffer.includes('=')) {
     setDisplayValue('Usa forma ax+b=c', { error: true });
+    clearStepsPanel();
     vibrate(100);
     return;
   }
   const res = solveEquation(eqBuffer);
+  showSteps(res.steps || []);
   if (!res.ok) {
     const msg =
       res.error === 'no_solution' ? 'Sin solución' :
@@ -392,6 +423,13 @@ angleToggle.addEventListener('click', () => {
   syncAngleUi();
   vibrate(20);
 });
+
+if (stepsClear) {
+  stepsClear.addEventListener('click', () => {
+    clearStepsPanel();
+    vibrate(20);
+  });
+}
 
 themeToggle.addEventListener('click', () => {
   document.body.classList.toggle('dark');

@@ -67,6 +67,14 @@
           aria-live="polite">
       </div>
 
+      <aside class="steps-panel" id="stepsPanel" hidden aria-live="polite" aria-label="Paso a paso de la resolución">
+        <div class="steps-header">
+          <span class="steps-title">Procedimiento</span>
+          <button type="button" class="steps-clear" id="stepsClear" aria-label="Ocultar procedimiento">Cerrar</button>
+        </div>
+        <ol class="steps-list" id="stepsList"></ol>
+      </aside>
+
       <!-- Modo básico -->
       <div class="pad pad-basic" id="padBasic" role="group" aria-label="Teclado básico">
         <button type="button" class="btn clear" data-act="clear">C</button>

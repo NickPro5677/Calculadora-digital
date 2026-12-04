@@ -247,19 +247,118 @@ fn normalize_eq(input: &str) -> String {
         .collect()
 }
 
-/// Parsea y resuelve una ecuación lineal de una variable.
-pub fn solve_equation(input: &str) -> Result<f64, SolveError> {
+fn fmt_num(n: f64) -> String {
+    let r = redondear(n);
+    if (r - r.round()).abs() < 1e-12 {
+        format!("{}", r.round() as i64)
+    } else {
+        format!("{r}")
+    }
+}
+
+/// Formatea `a·x + b` de forma legible (`2x+3`, `x-4`, `-x`).
+pub fn fmt_linear(a: f64, b: f64) -> String {
+    let a = redondear(a);
+    let b = redondear(b);
+    let x_part = if a.abs() < 1e-12 {
+        String::new()
+    } else if (a - 1.0).abs() < 1e-12 {
+        "x".to_string()
+    } else if (a + 1.0).abs() < 1e-12 {
+        "-x".to_string()
+    } else {
+        format!("{}x", fmt_num(a))
+    };
+
+    if x_part.is_empty() {
+        return fmt_num(b);
+    }
+    if b.abs() < 1e-12 {
+        return x_part;
+    }
+    if b > 0.0 {
+        format!("{x_part}+{}", fmt_num(b))
+    } else {
+        format!("{x_part}-{}", fmt_num(-b))
+    }
+}
+
+/// Resuelve y genera el procedimiento paso a paso.
+/// En identidad/contradicción también devuelve pasos parciales.
+pub fn solve_equation_steps_full(input: &str) -> (Result<f64, SolveError>, Vec<String>) {
     let s = normalize_eq(input);
     let parts: Vec<&str> = s.split('=').collect();
     if parts.len() != 2 || parts[0].is_empty() || parts[1].is_empty() {
-        return Err(SolveError::Parse);
+        return (Err(SolveError::Parse), Vec::new());
+    }
+    let left = match parse_side(parts[0]) {
+        Ok(v) => v,
+        Err(e) => return (Err(e), Vec::new()),
+    };
+    let right = match parse_side(parts[1]) {
+        Ok(v) => v,
+        Err(e) => return (Err(e), Vec::new()),
+    };
+
+    let mut steps = Vec::new();
+    steps.push(format!("1. Ecuación: {s}"));
+    steps.push(format!(
+        "2. Reescribir: {} = {}",
+        fmt_linear(left.a, left.b),
+        fmt_linear(right.a, right.b)
+    ));
+
+    let a = redondear(left.a - right.a);
+    let b = redondear(left.b - right.b);
+    steps.push(format!(
+        "3. Pasar términos a un lado: {} = 0",
+        fmt_linear(a, b)
+    ));
+
+    if a.abs() < 1e-12 {
+        if b.abs() < 1e-12 {
+            steps.push("4. 0 = 0 → la igualdad siempre se cumple (infinitas soluciones).".into());
+            return (Err(SolveError::Infinite), steps);
+        }
+        steps.push(format!(
+            "4. {} = 0 → contradicción (sin solución).",
+            fmt_num(b)
+        ));
+        return (Err(SolveError::NoSolution), steps);
     }
 
-    let left = parse_side(parts[0])?;
-    let right = parse_side(parts[1])?;
-    let a = left.a - right.a;
-    let b = left.b - right.b;
-    solve_linear(a, b, 0.0)
+    if b.abs() >= 1e-12 {
+        let rhs = redondear(-b);
+        steps.push(format!(
+            "4. Aislar el término en x: {} = {}",
+            fmt_linear(a, 0.0),
+            fmt_num(rhs)
+        ));
+        steps.push(format!(
+            "5. Dividir ambos lados entre {}: x = {}/{}",
+            fmt_num(a),
+            fmt_num(rhs),
+            fmt_num(a)
+        ));
+        let x = redondear(rhs / a);
+        steps.push(format!("6. Resultado: x = {}", fmt_num(x)));
+        (Ok(x), steps)
+    } else {
+        steps.push(format!(
+            "4. Dividir ambos lados entre {}: x = {}",
+            fmt_num(a),
+            fmt_num(0.0)
+        ));
+        // a x = 0 → x = 0
+        let x = 0.0;
+        steps.push(format!("5. Resultado: x = {}", fmt_num(x)));
+        (Ok(x), steps)
+    }
+}
+
+/// Parsea y resuelve una ecuación lineal de una variable.
+pub fn solve_equation(input: &str) -> Result<f64, SolveError> {
+    solve_equation_steps_full(input).0
 }
 
 fn parse_side(side: &str) -> Result<LinearForm, SolveError> {
@@ -301,5 +400,28 @@ mod tests {
     fn parse_invalido() {
         assert_eq!(solve_equation("2x+"), Err(SolveError::Parse));
         assert_eq!(solve_equation("x*x=1"), Err(SolveError::Parse));
+    }
+
+    #[test]
+    fn pasos_de_2x_mas_3() {
+        let (res, steps) = solve_equation_steps_full("2x+3=11");
+        assert_eq!(res, Ok(4.0));
+        assert!(steps.len() >= 5);
+        assert!(steps[0].contains("2x+3=11"));
+        assert!(steps.last().unwrap().contains("x = 4"));
+    }
+
+    #[test]
+    fn pasos_sin_solucion() {
+        let (res, steps) = solve_equation_steps_full("2=3");
+        assert_eq!(res, Err(SolveError::NoSolution));
+        assert!(steps.iter().any(|s| s.contains("contradicción")));
+    }
+
+    #[test]
+    fn fmt_linear_basico() {
+        assert_eq!(fmt_linear(2.0, 3.0), "2x+3");
+        assert_eq!(fmt_linear(1.0, -4.0), "x-4");
+        assert_eq!(fmt_linear(-1.0, 0.0), "-x");
     }
 }
