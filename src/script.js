@@ -1,26 +1,42 @@
 // ==========================================
 // ELEMENTOS DEL DOM
 // ==========================================
+const calculator = document.getElementById('calculator');
 const display = document.getElementById('display');
 const history = document.getElementById('history');
 const themeToggle = document.getElementById('themeToggle');
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-const operatorButtons = () => document.querySelectorAll('.btn.operator[data-op]');
+const angleToggle = document.getElementById('angleToggle');
+const readoutTag = document.getElementById('readoutTag');
+const brandSpec = document.getElementById('brandSpec');
+const padBasic = document.getElementById('padBasic');
+const padSci = document.getElementById('padSci');
+const padEq = document.getElementById('padEq');
+const modeButtons = () => document.querySelectorAll('.mode-btn');
+const operatorButtons = () => document.querySelectorAll('.pad-basic .btn.operator[data-op]');
 
 // ==========================================
-// VARIABLES GLOBALES
+// ESTADO
 // ==========================================
+let mode = 'basic'; // basic | sci | eq
 let currentInput = '0';
 let previousInput = '';
 let operator = null;
 let shouldResetDisplay = false;
+let exprBuffer = '';
+let eqBuffer = '';
+let angleDeg = true;
 
-// Historial de operaciones (solo se guarda en localStorage, no se muestra en la UI)
 const MAX_HISTORY = 50;
 let operationHistory = JSON.parse(localStorage.getItem('operationHistory')) || [];
 
 const THEME_COLORS = { light: '#e8eef4', dark: '#0b1219' };
 const OP_LABEL = { '+': '+', '-': '−', '*': '×', '/': '/' };
+const MODE_META = {
+  basic: { tag: 'OUT', spec: 'precisión · 8 dec' },
+  sci: { tag: 'EXPR', spec: 'científica · DEG/RAD' },
+  eq: { tag: 'EQ', spec: 'lineal · 1 variable' }
+};
 
 function formatOp(op) {
   return OP_LABEL[op] || op;
@@ -43,7 +59,6 @@ function setDisplayValue(value, { error = false, pulse = false } = {}) {
   display.value = value;
   if (pulse && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     display.classList.remove('is-updating');
-    // Reinicia la animación si ya estaba aplicada
     void display.offsetWidth;
     display.classList.add('is-updating');
   }
@@ -55,135 +70,120 @@ function syncActiveOperator(op) {
   });
 }
 
-// ==========================================
-// INICIALIZACIÓN - Cargar tema guardado
-// ==========================================
-window.addEventListener('load', () => {
-  const savedTheme = localStorage.getItem('calculatorTheme');
-  // Arranca en claro; solo se pone oscuro si la persona lo eligió antes
-  const isDark = savedTheme === 'dark';
-  document.body.classList.toggle('dark', isDark);
-  syncThemeChrome(isDark);
-});
-
-// ==========================================
-// EVENTOS - Tema claro/oscuro
-// ==========================================
-themeToggle.addEventListener('click', () => {
-  document.body.classList.toggle('dark');
-  const isDark = document.body.classList.contains('dark');
-  syncThemeChrome(isDark);
-  localStorage.setItem('calculatorTheme', isDark ? 'dark' : 'light');
-  navigator.vibrate?.(30);
-});
-
-// ==========================================
-// FUNCIÓN: Agregar número/decimal al display
-// ==========================================
-/**
- * Agrega un valor (número o punto decimal) al input actual
- * @param {string} value - El valor a agregar (0-9, .)
- */
-function appendToDisplay(value) {
-  if (shouldResetDisplay || currentInput === '0') currentInput = '';
-  shouldResetDisplay = false;
-
-  if (value === '.' && currentInput.includes('.')) return;
-  if (value === '.' && currentInput === '') currentInput = '0';
-
-  currentInput += value;
-  setDisplayValue(currentInput);
-  navigator.vibrate?.(30);
+function pushHistory(entry) {
+  operationHistory.push(entry);
+  operationHistory = operationHistory.slice(-MAX_HISTORY);
+  localStorage.setItem('operationHistory', JSON.stringify(operationHistory));
 }
 
-// ==========================================
-// FUNCIÓN: Limpiar todo (botón C)
-// ==========================================
-/**
- * Limpia el display, el historial y reinicia todas las variables
- */
-function clearDisplay() {
+function vibrate(ms) {
+  navigator.vibrate?.(ms);
+}
+
+function resetBasicState() {
   currentInput = '0';
   previousInput = '';
   operator = null;
-  history.textContent = '';
-  setDisplayValue('0');
+  shouldResetDisplay = false;
   syncActiveOperator(null);
-  navigator.vibrate?.(30);
+}
+
+function clearAll() {
+  resetBasicState();
+  exprBuffer = '';
+  eqBuffer = '';
+  history.textContent = '';
+  if (mode === 'basic') setDisplayValue('0');
+  else if (mode === 'sci') setDisplayValue('0');
+  else setDisplayValue('');
+  vibrate(30);
+}
+
+function setMode(next) {
+  mode = next;
+  calculator.dataset.mode = next;
+  localStorage.setItem('calculatorMode', next);
+
+  padBasic.hidden = next !== 'basic';
+  padSci.hidden = next !== 'sci';
+  padEq.hidden = next !== 'eq';
+  angleToggle.hidden = next !== 'sci';
+
+  modeButtons().forEach((btn) => {
+    const active = btn.dataset.mode === next;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+
+  const meta = MODE_META[next];
+  readoutTag.textContent = meta.tag;
+  brandSpec.textContent = meta.spec;
+
+  history.textContent = '';
+  resetBasicState();
+  exprBuffer = '';
+  eqBuffer = '';
+  if (next === 'eq') setDisplayValue('');
+  else setDisplayValue('0');
+}
+
+function syncAngleUi() {
+  setAngleMode(angleDeg);
+  angleToggle.textContent = angleDeg ? 'DEG' : 'RAD';
+  angleToggle.setAttribute('aria-pressed', angleDeg ? 'true' : 'false');
+  localStorage.setItem('calculatorAngle', angleDeg ? 'deg' : 'rad');
 }
 
 // ==========================================
-// FUNCIÓN: Eliminar último dígito (botón ⌫)
+// MODO BÁSICO
 // ==========================================
-/**
- * Elimina el último dígito del input actual
- */
-function deleteLast() {
+function appendDigit(value) {
+  if (shouldResetDisplay || currentInput === '0') currentInput = '';
+  shouldResetDisplay = false;
+  if (value === '.' && currentInput.includes('.')) return;
+  if (value === '.' && currentInput === '') currentInput = '0';
+  currentInput += value;
+  setDisplayValue(currentInput);
+  vibrate(30);
+}
+
+function deleteLastBasic() {
   currentInput = currentInput.length > 1 ? currentInput.slice(0, -1) : '0';
   if (currentInput === '-') currentInput = '0';
   setDisplayValue(currentInput);
-  navigator.vibrate?.(30);
+  vibrate(30);
 }
 
-// ==========================================
-// FUNCIÓN: Cambiar signo (+/−)
-// ==========================================
-/**
- * Cambia el signo del número actual (positivo a negativo y viceversa)
- */
 function changeSign() {
   if (currentInput !== '0') {
     currentInput = cambiarSignoCore(parseFloat(currentInput)).toString();
     setDisplayValue(currentInput);
-    navigator.vibrate?.(30);
+    vibrate(30);
   }
 }
 
-// ==========================================
-// FUNCIÓN: Calcular porcentaje (%)
-// ==========================================
-/**
- * Convierte el número actual a su equivalente en porcentaje (divide entre 100)
- */
 function percent() {
   currentInput = porcentajeCore(parseFloat(currentInput)).toString();
   setDisplayValue(currentInput, { pulse: true });
-  navigator.vibrate?.(30);
+  vibrate(30);
 }
 
-// ==========================================
-// FUNCIÓN: Establecer operador
-// ==========================================
-/**
- * Guarda el operador seleccionado y el input anterior
- * @param {string} op - El operador (+, -, *, /)
- */
 function setOperator(op) {
   if (currentInput === '' || currentInput === '-') return;
-
-  // Si ya hay una operación pendiente, la calcula primero (2 + 3 + → 5 +)
   if (operator && !shouldResetDisplay) calculate();
-
   previousInput = currentInput;
   operator = op;
   history.textContent = currentInput + ' ' + formatOp(op);
   shouldResetDisplay = true;
   syncActiveOperator(op);
-  navigator.vibrate?.(30);
+  vibrate(30);
 }
 
-// ==========================================
-// FUNCIÓN: Calcular resultado
-// ==========================================
-/**
- * Realiza la operación matemática y muestra el resultado
- */
 function calculate() {
   if (!operator || shouldResetDisplay) return;
-
-  let prev = parseFloat(previousInput);
-  let current = parseFloat(currentInput);
-  let result = calcular(prev, operator, current);
+  const prev = parseFloat(previousInput);
+  const current = parseFloat(currentInput);
+  const result = calcular(prev, operator, current);
 
   if (result === null) {
     setDisplayValue('Error: División por 0', { error: true });
@@ -191,42 +191,269 @@ function calculate() {
     operator = null;
     shouldResetDisplay = true;
     syncActiveOperator(null);
-    navigator.vibrate?.(100);
+    vibrate(100);
     return;
   }
 
   const opLabel = formatOp(operator);
-  const operation = `${previousInput} ${opLabel} ${currentInput} = ${result}`;
-  operationHistory.push(operation);
-  operationHistory = operationHistory.slice(-MAX_HISTORY);
-  localStorage.setItem('operationHistory', JSON.stringify(operationHistory));
-
+  pushHistory(`${previousInput} ${opLabel} ${currentInput} = ${result}`);
   history.textContent = previousInput + ' ' + opLabel + ' ' + currentInput + ' =';
   currentInput = result.toString();
   setDisplayValue(currentInput, { pulse: true });
   operator = null;
   shouldResetDisplay = true;
   syncActiveOperator(null);
-  navigator.vibrate?.(30);
+  vibrate(30);
 }
 
 // ==========================================
-// SOPORTE DE TECLADO
+// MODO CIENTÍFICO (expresión)
+// ==========================================
+function sciShow() {
+  setDisplayValue(exprBuffer || '0');
+}
+
+function sciAppend(token) {
+  if (shouldResetDisplay) {
+    exprBuffer = '';
+    shouldResetDisplay = false;
+  }
+  // Tras un resultado, un dígito empieza expresión nueva
+  if (exprBuffer === '' && (token === '+' || token === '*' || token === '/' || token === '^' || token === ')')) {
+    return;
+  }
+  exprBuffer += token;
+  sciShow();
+  vibrate(30);
+}
+
+function sciBack() {
+  if (shouldResetDisplay) {
+    exprBuffer = '';
+    shouldResetDisplay = false;
+  }
+  exprBuffer = exprBuffer.slice(0, -1);
+  sciShow();
+  vibrate(30);
+}
+
+function sciWrap(kind) {
+  // Envuelve el valor actual / buffer: sq(x) → (x)^2 via eval, o prepend fn
+  if (kind === 'sq') {
+    if (!exprBuffer) return;
+    exprBuffer = '(' + exprBuffer + ')^2';
+  } else if (kind === 'inv') {
+    if (!exprBuffer) return;
+    exprBuffer = '1/(' + exprBuffer + ')';
+  }
+  sciShow();
+  vibrate(30);
+}
+
+function sciEval() {
+  if (!exprBuffer) return;
+  const result = evalExpr(exprBuffer);
+  if (result === null) {
+    setDisplayValue('Error', { error: true });
+    shouldResetDisplay = true;
+    vibrate(100);
+    return;
+  }
+  history.textContent = exprBuffer + ' =';
+  pushHistory(`${exprBuffer} = ${result}`);
+  exprBuffer = String(result);
+  setDisplayValue(exprBuffer, { pulse: true });
+  shouldResetDisplay = true;
+  vibrate(30);
+}
+
+// ==========================================
+// MODO ECUACIÓN
+// ==========================================
+function eqShow() {
+  setDisplayValue(eqBuffer);
+}
+
+function eqAppend(token) {
+  if (shouldResetDisplay) {
+    eqBuffer = '';
+    shouldResetDisplay = false;
+    history.textContent = '';
+  }
+  // Un solo '=' en la ecuación
+  if (token === '=' && eqBuffer.includes('=')) return;
+  eqBuffer += token;
+  eqShow();
+  vibrate(30);
+}
+
+function eqBack() {
+  if (shouldResetDisplay) {
+    eqBuffer = '';
+    shouldResetDisplay = false;
+    history.textContent = '';
+  }
+  eqBuffer = eqBuffer.slice(0, -1);
+  eqShow();
+  vibrate(30);
+}
+
+function eqSolve() {
+  if (!eqBuffer || !eqBuffer.includes('=')) {
+    setDisplayValue('Usa forma ax+b=c', { error: true });
+    vibrate(100);
+    return;
+  }
+  const res = solveEquation(eqBuffer);
+  if (!res.ok) {
+    const msg =
+      res.error === 'no_solution' ? 'Sin solución' :
+      res.error === 'infinite' ? 'Infinitas soluciones' :
+      res.error === 'parse' ? 'Ecuación inválida' :
+      'Error';
+    setDisplayValue(msg, { error: true });
+    shouldResetDisplay = true;
+    vibrate(100);
+    return;
+  }
+  history.textContent = eqBuffer;
+  pushHistory(`${eqBuffer} → x=${res.x}`);
+  setDisplayValue('x = ' + res.x, { pulse: true });
+  shouldResetDisplay = true;
+  vibrate(30);
+}
+
+// ==========================================
+// DESPACHO DE BOTONES
+// ==========================================
+function handleAction(act, v, btn) {
+  switch (act) {
+    case 'clear':
+      clearAll();
+      break;
+    case 'back':
+      if (mode === 'basic') deleteLastBasic();
+      else if (mode === 'sci') sciBack();
+      else eqBack();
+      break;
+    case 'digit':
+      appendDigit(v);
+      break;
+    case 'op':
+      setOperator(v);
+      break;
+    case 'eq':
+      calculate();
+      break;
+    case 'percent':
+      percent();
+      break;
+    case 'sign':
+      changeSign();
+      break;
+    case 'sci-token':
+      sciAppend(v);
+      break;
+    case 'sci-fn':
+      sciAppend(v);
+      break;
+    case 'sci-wrap':
+      sciWrap(v);
+      break;
+    case 'sci-eval':
+      sciEval();
+      break;
+    case 'eq-token':
+      eqAppend(v);
+      break;
+    case 'eq-solve':
+      eqSolve();
+      break;
+    default:
+      break;
+  }
+}
+
+calculator.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn || !calculator.contains(btn)) return;
+  handleAction(btn.dataset.act, btn.dataset.v, btn);
+});
+
+document.querySelector('.mode-bar').addEventListener('click', (e) => {
+  const btn = e.target.closest('.mode-btn');
+  if (!btn) return;
+  setMode(btn.dataset.mode);
+  vibrate(20);
+});
+
+angleToggle.addEventListener('click', () => {
+  angleDeg = !angleDeg;
+  syncAngleUi();
+  vibrate(20);
+});
+
+themeToggle.addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+  const isDark = document.body.classList.contains('dark');
+  syncThemeChrome(isDark);
+  localStorage.setItem('calculatorTheme', isDark ? 'dark' : 'light');
+  vibrate(30);
+});
+
+// ==========================================
+// TECLADO
 // ==========================================
 document.addEventListener('keydown', (e) => {
   let key = e.key;
   if (key === ',') key = '.';
-  if (key === 'x' || key === 'X') key = '*';
 
   let handled = true;
 
-  if ((key >= '0' && key <= '9') || key === '.') appendToDisplay(key);
-  else if (['+', '-', '*', '/'].includes(key)) setOperator(key);
-  else if (key === 'Enter' || key === '=') calculate();
-  else if (key === 'Backspace') deleteLast();
-  else if (key === 'Escape' || key === 'Delete') clearDisplay();
-  else if (key === '%') percent();
-  else handled = false;
+  if (mode === 'basic') {
+    if (key === 'x' || key === 'X') key = '*';
+    if ((key >= '0' && key <= '9') || key === '.') appendDigit(key);
+    else if (['+', '-', '*', '/'].includes(key)) setOperator(key);
+    else if (key === 'Enter' || key === '=') calculate();
+    else if (key === 'Backspace') deleteLastBasic();
+    else if (key === 'Escape' || key === 'Delete') clearAll();
+    else if (key === '%') percent();
+    else handled = false;
+  } else if (mode === 'sci') {
+    if (key === 'x' || key === 'X') key = '*';
+    if ((key >= '0' && key <= '9') || key === '.' || key === '(' || key === ')' || key === '^') sciAppend(key);
+    else if (['+', '-', '*', '/'].includes(key)) sciAppend(key);
+    else if (key === 'Enter' || key === '=') sciEval();
+    else if (key === 'Backspace') sciBack();
+    else if (key === 'Escape' || key === 'Delete') clearAll();
+    else handled = false;
+  } else {
+    // ecuación: x es la variable
+    if ((key >= '0' && key <= '9') || key === '.' || key === '(' || key === ')' || key === 'x' || key === 'X') {
+      eqAppend(key === 'X' ? 'x' : key);
+    } else if (['+', '-', '*', '/'].includes(key)) eqAppend(key);
+    else if (key === '=') eqAppend('=');
+    else if (key === 'Enter') eqSolve();
+    else if (key === 'Backspace') eqBack();
+    else if (key === 'Escape' || key === 'Delete') clearAll();
+    else handled = false;
+  }
 
   if (handled) e.preventDefault();
+});
+
+// ==========================================
+// INIT
+// ==========================================
+window.addEventListener('load', () => {
+  const savedTheme = localStorage.getItem('calculatorTheme');
+  const isDark = savedTheme === 'dark';
+  document.body.classList.toggle('dark', isDark);
+  syncThemeChrome(isDark);
+
+  angleDeg = localStorage.getItem('calculatorAngle') !== 'rad';
+  syncAngleUi();
+
+  const savedMode = localStorage.getItem('calculatorMode');
+  setMode(savedMode === 'sci' || savedMode === 'eq' ? savedMode : 'basic');
 });
