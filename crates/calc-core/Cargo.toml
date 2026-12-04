@@ -1,0 +1,12 @@
+[package]
+name = "calc-core"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "Núcleo numérico de la calculadora (operar, redondear)"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
