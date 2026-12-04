@@ -3,8 +3,9 @@
  * Compila calc-core a WASM (release) y genera el puente embebido en src/pkg/.
  * Así el navegador puede instanciar el módulo de forma síncrona (también con file://).
  *
- * Si cargo no está disponible (p. ej. hosting estático), reutiliza los artefactos
- * ya versionados en src/pkg/ para que `npm run build` no falle.
+ * Si cargo no está disponible o la compilación falla (p. ej. hosting sin target
+ * wasm32), reutiliza los artefactos ya versionados en src/pkg/ para que
+ * `npm run build` no falle.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
@@ -69,7 +70,7 @@ function writeBridgeFromWasm(wasmBytes) {
   writeFileSync(bridgeOut, bridge);
 }
 
-function useCommittedArtifacts() {
+function useCommittedArtifacts(reason) {
   if (!existsSync(wasmOut) || !existsSync(bridgeOut)) {
     return false;
   }
@@ -77,12 +78,12 @@ function useCommittedArtifacts() {
   // Regenera el puente desde el .wasm versionado para mantener coherencia.
   writeBridgeFromWasm(wasm);
   console.log(
-    `✓ Sin cargo: reutilizando WASM embebido (${wasm.length} bytes) en src/pkg/`
+    `✓ ${reason}: reutilizando WASM embebido (${wasm.length} bytes) en src/pkg/`
   );
   return true;
 }
 
-if (cargoAvailable()) {
+function compileWithCargo() {
   console.log('→ cargo build -p calc-core --release --target wasm32-unknown-unknown');
   execFileSync(
     'cargo',
@@ -95,12 +96,27 @@ if (cargoAvailable()) {
   writeBridgeFromWasm(wasm);
   console.log(`✓ WASM ${wasm.length} bytes → src/pkg/calc_core.wasm`);
   console.log('✓ Puente embebido → src/pkg/calc_core_wasm.js');
-} else if (useCommittedArtifacts()) {
-  // Hosting / CI sin toolchain Rust: artefactos ya en el repo.
-} else {
+}
+
+function failMissingArtifacts(detail) {
   console.error(
-    '✗ No hay cargo y faltan src/pkg/calc_core.wasm + calc_core_wasm.js.\n' +
+    `✗ ${detail}\n` +
+      '  Faltan src/pkg/calc_core.wasm + calc_core_wasm.js.\n' +
       '  Instala Rust (wasm32-unknown-unknown) o genera los artefactos en un entorno con cargo.'
   );
   process.exit(1);
+}
+
+if (cargoAvailable()) {
+  try {
+    compileWithCargo();
+  } catch (err) {
+    const msg = err && err.message ? err.message : String(err);
+    console.warn(`⚠ cargo falló (${msg.split('\n')[0]}). Intentando artefactos versionados…`);
+    if (!useCommittedArtifacts('Tras fallo de cargo')) {
+      failMissingArtifacts('La compilación con cargo falló y no hay WASM versionado');
+    }
+  }
+} else if (!useCommittedArtifacts('Sin cargo')) {
+  failMissingArtifacts('No hay cargo');
 }
