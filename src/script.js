@@ -494,4 +494,10 @@ window.addEventListener('load', () => {
 
   const savedMode = localStorage.getItem('calculatorMode');
   setMode(savedMode === 'sci' || savedMode === 'eq' ? savedMode : 'basic');
+
+  // En la app nativa el APK ya está instalado; oculta el enlace de descarga.
+  const apkLink = document.getElementById('apkLink');
+  if (apkLink && (window.Capacitor || location.protocol === 'capacitor:')) {
+    apkLink.hidden = true;
+  }
 });

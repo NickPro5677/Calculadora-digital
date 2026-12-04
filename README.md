@@ -5,7 +5,14 @@ Calculadora web con UI de ingeniería, tres modos de uso y núcleo numérico en 
 [![Pruebas](https://github.com/NickPro5677/Calculadora-digital/actions/workflows/test.yml/badge.svg)](https://github.com/NickPro5677/Calculadora-digital/actions/workflows/test.yml)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-green.svg)](LICENSE)
 
-**Demo:** https://nickpro5677.github.io/Calculadora-digital/
+### Acceso
+
+| Canal | Enlace |
+|---|---|
+| **Web (GitHub Pages)** | https://nickpro5677.github.io/Calculadora-digital/ |
+| **APK Android (offline)** | [Descargar calculadora-digital.apk](docs/app/calculadora-digital.apk) · [instrucciones](docs/app/README.md) |
+
+La web es instalable como **PWA** (Añadir a la pantalla de inicio) y cachea los archivos para usarla sin red. El APK lleva la app completa (UI + WASM) y funciona **sin conexión** tras instalarse.
 
 <p>
   <img src="docs/captura-clara.png" alt="Modo básica, tema claro" width="220">
@@ -16,7 +23,7 @@ Calculadora web con UI de ingeniería, tres modos de uso y núcleo numérico en 
 
 ## Para qué sirve
 
-Hacer cuentas en el navegador: aritmética básica, funciones científicas y ecuaciones lineales de una variable. Tema claro/oscuro y preferencias que se recuerdan entre visitas.
+Hacer cuentas en el navegador o en Android: aritmética básica, funciones científicas y ecuaciones lineales de una variable (con paso a paso). Tema claro/oscuro y preferencias que se recuerdan entre visitas.
 
 ## Funciones
 
@@ -39,9 +46,12 @@ Guía detallada: [docs/MODOS.md](docs/MODOS.md).
 
 ## Cómo usarla
 
-**Teléfono:** abre la [demo](https://nickpro5677.github.io/Calculadora-digital/).
+**Web en el teléfono o PC:** https://nickpro5677.github.io/Calculadora-digital/  
+(desde el menú del navegador puedes instalarla / añadirla a inicio).
 
-**Computadora:** clona el repo y abre `index.html` (doble clic). El WASM va embebido; no hace falta servidor.
+**APK Android:** descarga [calculadora-digital.apk](docs/app/calculadora-digital.apk) e instálalo (permite “orígenes desconocidos” si el sistema lo pide). Guía: [docs/app/README.md](docs/app/README.md).
+
+**Computadora (local):** clona el repo y abre `index.html` (doble clic). El WASM va embebido.
 
 ```sh
 git clone https://github.com/NickPro5677/Calculadora-digital.git
@@ -120,8 +130,10 @@ Requisitos: Node 20+, Rust estable, target `wasm32-unknown-unknown`.
 
 ```bash
 rustup target add wasm32-unknown-unknown
-npm run build    # regenera src/pkg/
-npm test         # cargo test + build + pruebas JS
+npm install
+npm run build       # regenera src/pkg/
+npm test            # cargo test + build + pruebas JS
+npm run build:apk   # requiere Android SDK → docs/app/calculadora-digital.apk
 ```
 
 ## Documentación
@@ -130,6 +142,7 @@ npm test         # cargo test + build + pruebas JS
 |---|---|
 | [docs/MODOS.md](docs/MODOS.md) | Uso de Básica, Científica y Ecuación |
 | [docs/HISTORIAL.md](docs/HISTORIAL.md) | Registro de PRs, etapas y `localStorage` |
+| [docs/app/README.md](docs/app/README.md) | Descarga e instalación del APK |
 
 ## Qué aprendí
 

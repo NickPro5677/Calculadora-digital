@@ -1,0 +1,11 @@
+{
+  "appId": "com.nickpro5677.calculadoradigital",
+  "appName": "Calculadora Digital",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

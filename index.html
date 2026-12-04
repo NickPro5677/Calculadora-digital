@@ -2,12 +2,18 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Calculadora digital de ingeniería: básica, científica y ecuaciones lineales">
-  <meta name="theme-color" content="#e8eef4">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Calculadora digital de ingeniería: básica, científica y ecuaciones lineales — funciona sin conexión">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CALC">
 
   <title>Calculadora Digital</title>
 
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -26,6 +32,14 @@
           </span>
         </div>
         <div class="header-actions">
+          <a
+            class="apk-link"
+            id="apkLink"
+            href="docs/app/calculadora-digital.apk"
+            download="calculadora-digital.apk"
+            title="Descargar APK para Android (offline)">
+            APK
+          </a>
           <button
             type="button"
             class="theme-toggle"
@@ -180,5 +194,16 @@
   <script src="src/pkg/calc_core_wasm.js"></script>
   <script src="src/calc.js"></script>
   <script src="src/script.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      var host = location.hostname;
+      var ok = location.protocol === 'https:' || host === 'localhost' || host === '127.0.0.1';
+      if (ok) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+    }
+  </script>
 </body>
 </html>
