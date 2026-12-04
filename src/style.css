@@ -487,6 +487,92 @@ body.dark .theme-toggle .icon-sun { display: inline; }
 }
 
 /* ============================================
+   PASO A PASO (modo ecuación)
+   ============================================ */
+.steps-panel {
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--key) 55%, transparent);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  animation: panelIn 280ms var(--ease) both;
+}
+
+.steps-panel[hidden] {
+  display: none !important;
+}
+
+.steps-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.steps-title {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.steps-clear {
+  border: 1px solid var(--panel-edge);
+  border-radius: 4px;
+  background: var(--key);
+  color: var(--text-2);
+  font-family: var(--font);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  height: 26px;
+  padding: 0 8px;
+  cursor: pointer;
+}
+
+.steps-clear:hover {
+  color: var(--text);
+  background: var(--key-hover);
+}
+
+.steps-list {
+  margin: 0;
+  padding: 0 0 0 0.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+  list-style: none;
+  counter-reset: paso;
+}
+
+.steps-list li {
+  position: relative;
+  padding-left: 1.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--text);
+  word-break: break-word;
+  counter-increment: paso;
+}
+
+.steps-list li::before {
+  content: counter(paso) ".";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ============================================
    RESPONSIVE
    ============================================ */
 @media (max-width: 480px) {

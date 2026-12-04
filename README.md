@@ -26,7 +26,7 @@ Hacer cuentas en el navegador: aritmética básica, funciones científicas y ecu
 |---|---|---|
 | **Básica** | `+ − × /` encadenadas, `%`, `+/−` | `2 + 3 + 4 =` → `9` |
 | **Científica** | Expresiones con `sin cos tan log ln √ xʸ π e`, paréntesis, DEG/RAD | `sin(90)` → `1` |
-| **Ecuación** | Resuelve lineales en `x` | `2x+3=11` → `x = 4` |
+| **Ecuación** | Resuelve lineales en `x` y muestra el **paso a paso** | `2x+3=11` → `x = 4` |
 
 Guía detallada: [docs/MODOS.md](docs/MODOS.md).
 

@@ -109,15 +109,30 @@
     return nanToNull(wasm.calc_eval_expr());
   }
 
+  function readSteps() {
+    var len = wasm.calc_steps_len();
+    if (!len) return [];
+    var ptr = wasm.calc_steps_ptr();
+    var bytes = new Uint8Array(memory.buffer, ptr, len);
+    var text;
+    if (typeof TextDecoder !== 'undefined') {
+      text = new TextDecoder('utf-8').decode(bytes);
+    } else {
+      text = Buffer.from(bytes).toString('utf8');
+    }
+    return text.split('\n').filter(function (line) { return line.length > 0; });
+  }
+
   /**
-   * Resuelve ecuación lineal. Devuelve { ok, x?, error? }
+   * Resuelve ecuación lineal. Devuelve { ok, x?, error?, steps }
    * error: 'parse' | 'no_solution' | 'infinite' | 'math'
    */
   function solveEquation(str) {
-    if (!writeInput(str)) return { ok: false, error: 'parse' };
+    if (!writeInput(str)) return { ok: false, error: 'parse', steps: [] };
     var x = wasm.calc_solve_equation();
-    if (!Number.isNaN(x)) return { ok: true, x: x };
-    return { ok: false, error: lastError() };
+    var steps = readSteps();
+    if (!Number.isNaN(x)) return { ok: true, x: x, steps: steps };
+    return { ok: false, error: lastError(), steps: steps };
   }
 
   function solveLinear(a, b, c) {

@@ -8,7 +8,7 @@ pub mod linear;
 pub mod sci;
 
 pub use expr::{apply_unary, eval_expr};
-pub use linear::{solve_equation, solve_linear, SolveError};
+pub use linear::{solve_equation, solve_equation_steps_full, solve_linear, SolveError};
 pub use sci::{
     cos, inv, is_angle_deg, ln, log10, pow, set_angle_deg, sin, sqrt, square, tan, E, PI,
 };
@@ -21,6 +21,8 @@ pub const OP_DIV: u32 = 3;
 
 /// Capacidad del buffer de entrada para expresiones / ecuaciones.
 pub const INPUT_CAP: usize = 512;
+/// Capacidad del buffer de pasos (UTF-8, líneas separadas por `\n`).
+pub const STEPS_CAP: usize = 2048;
 
 /// Realiza una operación binaria. Devuelve `None` si el operador es inválido
 /// o si se divide entre cero.
@@ -120,9 +122,32 @@ pub const ERR_MATH: u32 = 4;
 static mut LAST_ERROR: u32 = ERR_NONE;
 
 #[allow(dead_code)]
+static mut STEPS_BUF: [u8; STEPS_CAP] = [0; STEPS_CAP];
+#[allow(dead_code)]
+static mut STEPS_LEN: usize = 0;
+
+#[allow(dead_code)]
 fn set_last_error(code: u32) {
     unsafe {
         LAST_ERROR = code;
+    }
+}
+
+#[allow(dead_code)]
+fn write_steps(steps: &[String]) {
+    let joined = steps.join("\n");
+    let bytes = joined.as_bytes();
+    let len = bytes.len().min(STEPS_CAP);
+    unsafe {
+        STEPS_BUF[..len].copy_from_slice(&bytes[..len]);
+        STEPS_LEN = len;
+    }
+}
+
+#[allow(dead_code)]
+fn clear_steps() {
+    unsafe {
+        STEPS_LEN = 0;
     }
 }
 
@@ -283,11 +308,14 @@ mod wasm_abi {
     #[no_mangle]
     pub extern "C" fn calc_solve_equation() -> f64 {
         set_last_error(ERR_NONE);
+        clear_steps();
         let Some(s) = read_input() else {
             set_last_error(ERR_PARSE);
             return f64::NAN;
         };
-        match solve_equation(s) {
+        let (result, steps) = solve_equation_steps_full(s);
+        write_steps(&steps);
+        match result {
             Ok(x) => x,
             Err(SolveError::Parse) => {
                 set_last_error(ERR_PARSE);
@@ -302,6 +330,17 @@ mod wasm_abi {
                 f64::NAN
             }
         }
+    }
+
+    #[no_mangle]
+    #[allow(static_mut_refs)]
+    pub extern "C" fn calc_steps_ptr() -> *const u8 {
+        unsafe { STEPS_BUF.as_ptr() }
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_steps_len() -> u32 {
+        unsafe { STEPS_LEN as u32 }
     }
 
     #[no_mangle]

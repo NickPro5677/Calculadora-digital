@@ -85,7 +85,11 @@ test('evalExpr con paréntesis y potencia', () => {
 
 test('ecuación lineal 2x+3=11', () => {
   const r = solveEquation('2x+3=11');
-  assert.deepStrictEqual(r, { ok: true, x: 4 });
+  assert.strictEqual(r.ok, true);
+  assert.strictEqual(r.x, 4);
+  assert.ok(Array.isArray(r.steps) && r.steps.length >= 5);
+  assert.match(r.steps[0], /2x\+3=11/);
+  assert.match(r.steps[r.steps.length - 1], /x = 4/);
 });
 
 test('ecuación 3x=9 y -x/2+1=5', () => {

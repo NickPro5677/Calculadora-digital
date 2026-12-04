@@ -4,7 +4,7 @@ Registro de cambios relevantes y pull requests mergeados en [Calculadora-digital
 
 ## Estado actual (main)
 
-- **Versión funcional:** calculadora con tres modos (Básica, Científica, Ecuación).
+- **Versión funcional:** calculadora con tres modos (Básica, Científica, Ecuación) y procedimiento paso a paso en ecuaciones.
 - **Núcleo:** Rust → WebAssembly (`crates/calc-core`), UI en HTML/CSS/JS.
 - **Demo:** https://nickpro5677.github.io/Calculadora-digital/
 - **Licencia:** MIT
@@ -16,6 +16,7 @@ Ordenados del más reciente al más antiguo.
 
 | # | Título | Rama | Fecha (UTC) |
 |---|---|---|---|
+| [#15](https://github.com/NickPro5677/Calculadora-digital/pull/15) | Docs: README y registros al día | `cursor/docs-actualizacion-8f22` | 2026-12-04 |
 | [#14](https://github.com/NickPro5677/Calculadora-digital/pull/14) | Modo científico y ecuaciones lineales (1 variable) | `cursor/modo-cientifico-ecuaciones-8f22` | 2026-12-04 |
 | [#13](https://github.com/NickPro5677/Calculadora-digital/pull/13) | UI de ingeniería moderna para la calculadora | `cursor/ui-ingenieria-moderna-8f22` | 2026-12-04 |
 | [#12](https://github.com/NickPro5677/Calculadora-digital/pull/12) | Núcleo numérico en Rust/WASM (UI en JS) | `cursor/calc-core-rust-8f22` | 2026-12-04 |
