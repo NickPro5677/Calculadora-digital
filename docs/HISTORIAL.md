@@ -4,9 +4,10 @@ Registro de cambios relevantes y pull requests mergeados en [Calculadora-digital
 
 ## Estado actual (main)
 
-- **Versión funcional:** calculadora con tres modos (Básica, Científica, Ecuación) y procedimiento paso a paso en ecuaciones.
-- **Núcleo:** Rust → WebAssembly (`crates/calc-core`), UI en HTML/CSS/JS.
-- **Demo:** https://nickpro5677.github.io/Calculadora-digital/
+- **Versión funcional:** calculadora con tres modos (Básica, Científica, Ecuación), paso a paso, PWA y APK Android offline.
+- **Núcleo:** Rust → WebAssembly (`crates/calc-core`), UI en HTML/CSS/JS, empaquetado con Capacitor.
+- **Web:** https://nickpro5677.github.io/Calculadora-digital/
+- **APK:** [docs/app/calculadora-digital.apk](./app/calculadora-digital.apk)
 - **Licencia:** MIT
 - **CI:** GitHub Actions (`npm test` = `cargo test` + build WASM + pruebas JS)
 
@@ -16,6 +17,7 @@ Ordenados del más reciente al más antiguo.
 
 | # | Título | Rama | Fecha (UTC) |
 |---|---|---|---|
+| [#16](https://github.com/NickPro5677/Calculadora-digital/pull/16) | Paso a paso en ecuaciones lineales | `cursor/ecuacion-paso-a-paso-8f22` | 2026-12-04 |
 | [#15](https://github.com/NickPro5677/Calculadora-digital/pull/15) | Docs: README y registros al día | `cursor/docs-actualizacion-8f22` | 2026-12-04 |
 | [#14](https://github.com/NickPro5677/Calculadora-digital/pull/14) | Modo científico y ecuaciones lineales (1 variable) | `cursor/modo-cientifico-ecuaciones-8f22` | 2026-12-04 |
 | [#13](https://github.com/NickPro5677/Calculadora-digital/pull/13) | UI de ingeniería moderna para la calculadora | `cursor/ui-ingenieria-moderna-8f22` | 2026-12-04 |

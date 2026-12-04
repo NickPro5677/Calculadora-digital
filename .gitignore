@@ -3,3 +3,13 @@
 .env
 /target/
 **/*.rs.bk
+node_modules/
+www/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/build/
+android/capacitor-cordova-android-plugins/.gradle/
+*.apk
+!docs/app/*.apk
