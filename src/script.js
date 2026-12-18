@@ -7,6 +7,7 @@ const history = document.getElementById('history');
 const themeToggle = document.getElementById('themeToggle');
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 const angleToggle = document.getElementById('angleToggle');
+const invToggle = document.getElementById('invToggle');
 const readoutTag = document.getElementById('readoutTag');
 const brandSpec = document.getElementById('brandSpec');
 const padBasic = document.getElementById('padBasic');
@@ -17,6 +18,7 @@ const stepsList = document.getElementById('stepsList');
 const stepsClear = document.getElementById('stepsClear');
 const modeButtons = () => document.querySelectorAll('.mode-btn');
 const operatorButtons = () => document.querySelectorAll('.pad-basic .btn.operator[data-op]');
+const trigButtons = () => document.querySelectorAll('.trig-btn');
 
 // ==========================================
 // ESTADO
@@ -29,6 +31,7 @@ let shouldResetDisplay = false;
 let exprBuffer = '';
 let eqBuffer = '';
 let angleDeg = true;
+let invMode = false;
 
 const MAX_HISTORY = 50;
 let operationHistory = JSON.parse(localStorage.getItem('operationHistory')) || [];
@@ -159,6 +162,19 @@ function syncAngleUi() {
   angleToggle.textContent = angleDeg ? 'DEG' : 'RAD';
   angleToggle.setAttribute('aria-pressed', angleDeg ? 'true' : 'false');
   localStorage.setItem('calculatorAngle', angleDeg ? 'deg' : 'rad');
+}
+
+function syncInvUi() {
+  if (invToggle) {
+    invToggle.classList.toggle('is-active', invMode);
+    invToggle.setAttribute('aria-pressed', invMode ? 'true' : 'false');
+  }
+  trigButtons().forEach((btn) => {
+    const fn = invMode ? btn.dataset.invFn : btn.dataset.fn;
+    const label = invMode ? btn.dataset.invLabel : btn.dataset.label;
+    btn.dataset.v = fn + '(';
+    btn.textContent = label;
+  });
 }
 
 // ==========================================
@@ -391,6 +407,11 @@ function handleAction(act, v, btn) {
     case 'sci-wrap':
       sciWrap(v);
       break;
+    case 'sci-inv':
+      invMode = !invMode;
+      syncInvUi();
+      vibrate(20);
+      break;
     case 'sci-eval':
       sciEval();
       break;
@@ -491,6 +512,8 @@ window.addEventListener('load', () => {
 
   angleDeg = localStorage.getItem('calculatorAngle') !== 'rad';
   syncAngleUi();
+  invMode = false;
+  syncInvUi();
 
   const savedMode = localStorage.getItem('calculatorMode');
   setMode(savedMode === 'sci' || savedMode === 'eq' ? savedMode : 'basic');

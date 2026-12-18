@@ -86,6 +86,12 @@
   function sin(x) { return nanToNull(wasm.calc_sin(x)); }
   function cos(x) { return nanToNull(wasm.calc_cos(x)); }
   function tan(x) { return nanToNull(wasm.calc_tan(x)); }
+  function asin(x) { return nanToNull(wasm.calc_asin(x)); }
+  function acos(x) { return nanToNull(wasm.calc_acos(x)); }
+  function atan(x) { return nanToNull(wasm.calc_atan(x)); }
+  function sec(x) { return nanToNull(wasm.calc_sec(x)); }
+  function csc(x) { return nanToNull(wasm.calc_csc(x)); }
+  function cot(x) { return nanToNull(wasm.calc_cot(x)); }
   function log(x) { return nanToNull(wasm.calc_log10(x)); }
   function ln(x) { return nanToNull(wasm.calc_ln(x)); }
   function sqrt(x) { return nanToNull(wasm.calc_sqrt(x)); }
@@ -150,6 +156,12 @@
     sin: sin,
     cos: cos,
     tan: tan,
+    asin: asin,
+    acos: acos,
+    atan: atan,
+    sec: sec,
+    csc: csc,
+    cot: cot,
     log: log,
     ln: ln,
     sqrt: sqrt,
@@ -178,6 +190,12 @@
   root.calcSin = sin;
   root.calcCos = cos;
   root.calcTan = tan;
+  root.calcAsin = asin;
+  root.calcAcos = acos;
+  root.calcAtan = atan;
+  root.calcSec = sec;
+  root.calcCsc = csc;
+  root.calcCot = cot;
   root.calcLog = log;
   root.calcLn = ln;
   root.calcSqrt = sqrt;

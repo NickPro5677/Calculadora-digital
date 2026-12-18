@@ -413,6 +413,17 @@ body.dark .theme-toggle .icon-sun { display: inline; }
   height: 52px;
 }
 
+.pad-sci .sci-zero {
+  grid-column: span 2;
+}
+
+.pad-sci .func.is-active,
+#invToggle.is-active {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--key-edge));
+  color: var(--accent);
+}
+
 .pad-eq {
   grid-template-columns: repeat(4, 1fr);
 }

@@ -10,7 +10,8 @@ pub mod sci;
 pub use expr::{apply_unary, eval_expr};
 pub use linear::{solve_equation, solve_equation_steps_full, solve_linear, SolveError};
 pub use sci::{
-    cos, inv, is_angle_deg, ln, log10, pow, set_angle_deg, sin, sqrt, square, tan, E, PI,
+    acos, asin, atan, cos, cot, csc, inv, is_angle_deg, ln, log10, pow, sec, set_angle_deg, sin,
+    sqrt, square, tan, E, PI,
 };
 
 /// Códigos de operador estables para el ABI WASM (sin strings).
@@ -197,6 +198,36 @@ mod wasm_abi {
     #[no_mangle]
     pub extern "C" fn calc_tan(x: f64) -> f64 {
         tan(x).unwrap_or(f64::NAN)
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_asin(x: f64) -> f64 {
+        asin(x).unwrap_or(f64::NAN)
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_acos(x: f64) -> f64 {
+        acos(x).unwrap_or(f64::NAN)
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_atan(x: f64) -> f64 {
+        atan(x).unwrap_or(f64::NAN)
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_sec(x: f64) -> f64 {
+        sec(x).unwrap_or(f64::NAN)
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_csc(x: f64) -> f64 {
+        csc(x).unwrap_or(f64::NAN)
+    }
+
+    #[no_mangle]
+    pub extern "C" fn calc_cot(x: f64) -> f64 {
+        cot(x).unwrap_or(f64::NAN)
     }
 
     #[no_mangle]

@@ -32,7 +32,7 @@ Hacer cuentas en el navegador o en Android: aritmética básica, funciones cient
 | Modo | Qué hace | Ejemplo |
 |---|---|---|
 | **Básica** | `+ − × /` encadenadas, `%`, `+/−` | `2 + 3 + 4 =` → `9` |
-| **Científica** | Expresiones con `sin cos tan log ln √ xʸ π e`, paréntesis, DEG/RAD | `sin(90)` → `1` |
+| **Científica** | Expresiones con `sin cos tan` + inversas/`sec csc cot`, `log ln √ xʸ π e`, DEG/RAD | `sin(90)` → `1` · `asin(1)` → `90` |
 | **Ecuación** | Resuelve lineales en `x` y muestra el **paso a paso** | `2x+3=11` → `x = 4` |
 
 Guía detallada: [docs/MODOS.md](docs/MODOS.md).

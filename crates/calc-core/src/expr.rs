@@ -1,7 +1,9 @@
 //! Evaluador de expresiones científicas (tokenizer + shunting-yard).
 
 use crate::redondear;
-use crate::sci::{self, cos, inv, ln, log10, pow, sin, sqrt, square, tan, E, PI};
+use crate::sci::{
+    self, acos, asin, atan, cos, cot, csc, inv, ln, log10, pow, sec, sin, sqrt, square, tan, E, PI,
+};
 
 #[derive(Debug, Clone, PartialEq)]
 enum Tok {
@@ -59,7 +61,7 @@ fn tokenize(input: &str) -> Option<Vec<Tok>> {
                     out.push(Tok::Num(E));
                     prev_valueish = true;
                 }
-                "sin" => {
+                "sin" | "sen" => {
                     out.push(Tok::Func("sin"));
                     prev_valueish = false;
                 }
@@ -69,6 +71,30 @@ fn tokenize(input: &str) -> Option<Vec<Tok>> {
                 }
                 "tan" => {
                     out.push(Tok::Func("tan"));
+                    prev_valueish = false;
+                }
+                "asin" | "arcsin" | "asen" | "arcsen" => {
+                    out.push(Tok::Func("asin"));
+                    prev_valueish = false;
+                }
+                "acos" | "arccos" => {
+                    out.push(Tok::Func("acos"));
+                    prev_valueish = false;
+                }
+                "atan" | "arctan" => {
+                    out.push(Tok::Func("atan"));
+                    prev_valueish = false;
+                }
+                "sec" => {
+                    out.push(Tok::Func("sec"));
+                    prev_valueish = false;
+                }
+                "csc" | "cosec" => {
+                    out.push(Tok::Func("csc"));
+                    prev_valueish = false;
+                }
+                "cot" | "ctg" => {
+                    out.push(Tok::Func("cot"));
                     prev_valueish = false;
                 }
                 "log" => {
@@ -227,6 +253,12 @@ fn eval_rpn(rpn: &[Tok]) -> Option<f64> {
                     "sin" => sin(a)?,
                     "cos" => cos(a)?,
                     "tan" => tan(a)?,
+                    "asin" => asin(a)?,
+                    "acos" => acos(a)?,
+                    "atan" => atan(a)?,
+                    "sec" => sec(a)?,
+                    "csc" => csc(a)?,
+                    "cot" => cot(a)?,
                     "log" => log10(a)?,
                     "ln" => ln(a)?,
                     "sqrt" => sqrt(a)?,
@@ -259,9 +291,15 @@ pub fn eval_expr(input: &str) -> Option<f64> {
 /// Aplica una función unaria por nombre al valor actual (atajos del teclado).
 pub fn apply_unary(name: &str, x: f64) -> Option<f64> {
     match name {
-        "sin" => sin(x),
+        "sin" | "sen" => sin(x),
         "cos" => cos(x),
         "tan" => tan(x),
+        "asin" | "arcsin" | "asen" | "arcsen" => asin(x),
+        "acos" | "arccos" => acos(x),
+        "atan" | "arctan" => atan(x),
+        "sec" => sec(x),
+        "csc" | "cosec" => csc(x),
+        "cot" | "ctg" => cot(x),
         "log" => log10(x),
         "ln" => ln(x),
         "sqrt" => sqrt(x),
@@ -299,8 +337,23 @@ mod tests {
     fn funciones() {
         set_angle_deg(true);
         assert_eq!(eval_expr("sin(90)"), Some(1.0));
+        assert_eq!(eval_expr("sen(90)"), Some(1.0));
         assert_eq!(eval_expr("sqrt(16)"), Some(4.0));
         assert_eq!(eval_expr("log(100)"), Some(2.0));
+    }
+
+    #[test]
+    fn trigonometria_completa() {
+        set_angle_deg(true);
+        assert_eq!(eval_expr("asin(1)"), Some(90.0));
+        assert_eq!(eval_expr("arccos(1)"), Some(0.0));
+        assert_eq!(eval_expr("atan(1)"), Some(45.0));
+        assert_eq!(eval_expr("sec(0)"), Some(1.0));
+        assert_eq!(eval_expr("csc(90)"), Some(1.0));
+        assert_eq!(eval_expr("cot(45)"), Some(1.0));
+        assert_eq!(eval_expr("asin(sin(30))"), Some(30.0));
+        assert_eq!(eval_expr("asin(2)"), None);
+        assert_eq!(eval_expr("sec(90)"), None);
     }
 
     #[test]

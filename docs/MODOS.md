@@ -19,20 +19,27 @@ Entrada por **expresión**. Las teclas arman un texto que se evalúa al pulsar `
 
 | Teclas | Uso |
 |---|---|
-| `sin` `cos` `tan` | Trigonométricas (según DEG/RAD) |
+| `sin` `cos` `tan` | Trigonométricas directas (según DEG/RAD) |
+| `INV` | Alterna a `sin⁻¹` `cos⁻¹` `tan⁻¹` (`asin` `acos` `atan`) |
+| `sec` `csc` `cot` | Recíprocas (`1/cos`, `1/sin`, `cos/sin`) |
 | `log` `ln` | Logaritmo base 10 y natural |
 | `√` `x²` `1/x` `xʸ` | Raíz, cuadrado, inverso, potencia (`^`) |
 | `π` `e` | Constantes |
 | `( )` | Paréntesis |
 | DEG / RAD | Botón junto a la etiqueta `EXPR` |
 
+También se aceptan alias al escribir: `sen`, `arcsin`/`arccos`/`arctan`, `asen`/`arcsen`, `cosec`, `ctg`.
+
 Ejemplos:
 
 - `sin(90)` en DEG → `1`
+- `asin(1)` en DEG → `90`
+- `sec(0)` → `1`
+- `cot(45)` en DEG → `1`
 - `(2+3)*4` → `20`
 - `2^3` → `8`
 
-El núcleo Rust rechaza dominios inválidos (`sqrt(-1)`, `1/0`, etc.) y muestra **Error**.
+El núcleo Rust rechaza dominios inválidos (`sqrt(-1)`, `asin(2)`, `sec(90)`, `1/0`, etc.) y muestra **Error**.
 
 ## Ecuación
 

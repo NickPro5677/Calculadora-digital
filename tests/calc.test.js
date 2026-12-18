@@ -10,6 +10,12 @@ const {
   cambiarSigno,
   sin,
   cos,
+  asin,
+  acos,
+  atan,
+  sec,
+  csc,
+  cot,
   sqrt,
   pow,
   setAngleMode,
@@ -74,6 +80,26 @@ test('funciones científicas DEG', () => {
   assert.strictEqual(sqrt(-1), null);
 });
 
+test('trigonometría completa DEG', () => {
+  setAngleMode(true);
+  assert.strictEqual(asin(1), 90);
+  assert.strictEqual(acos(1), 0);
+  assert.strictEqual(atan(1), 45);
+  assert.strictEqual(sec(0), 1);
+  assert.strictEqual(csc(90), 1);
+  assert.strictEqual(cot(45), 1);
+  assert.strictEqual(asin(2), null);
+  assert.strictEqual(sec(90), null);
+  assert.strictEqual(csc(0), null);
+});
+
+test('trigonometría completa RAD', () => {
+  setAngleMode(false);
+  assert.ok(Math.abs(asin(1) - Math.PI / 2) < 1e-8);
+  assert.ok(Math.abs(atan(1) - Math.PI / 4) < 1e-8);
+  setAngleMode(true);
+});
+
 test('evalExpr con paréntesis y potencia', () => {
   setAngleMode(true);
   assert.strictEqual(evalExpr('(2+3)*4'), 20);
@@ -81,6 +107,20 @@ test('evalExpr con paréntesis y potencia', () => {
   assert.strictEqual(evalExpr('sin(90)'), 1);
   assert.strictEqual(evalExpr('0.1+0.2'), 0.3);
   assert.strictEqual(evalExpr('1/0'), null);
+});
+
+test('evalExpr trigonometría completa', () => {
+  setAngleMode(true);
+  assert.strictEqual(evalExpr('asin(1)'), 90);
+  assert.strictEqual(evalExpr('arccos(0)'), 90);
+  assert.strictEqual(evalExpr('atan(1)'), 45);
+  assert.strictEqual(evalExpr('sec(0)'), 1);
+  assert.strictEqual(evalExpr('csc(90)'), 1);
+  assert.strictEqual(evalExpr('cot(45)'), 1);
+  assert.strictEqual(evalExpr('sen(90)'), 1);
+  assert.strictEqual(evalExpr('asin(sin(30))'), 30);
+  assert.strictEqual(evalExpr('asin(2)'), null);
+  assert.strictEqual(evalExpr('sec(90)'), null);
 });
 
 test('ecuación lineal 2x+3=11', () => {
