@@ -125,35 +125,40 @@
         <button type="button" class="btn clear" data-act="clear">C</button>
         <button type="button" class="btn clear" data-act="back">⌫</button>
 
-        <button type="button" class="btn func" data-act="sci-fn" data-v="sin(">sin</button>
-        <button type="button" class="btn func" data-act="sci-fn" data-v="cos(">cos</button>
-        <button type="button" class="btn func" data-act="sci-fn" data-v="tan(">tan</button>
-        <button type="button" class="btn func" data-act="sci-token" data-v="pi">π</button>
+        <button type="button" class="btn func trig-btn" data-act="sci-fn" data-v="sin(" data-fn="sin" data-inv-fn="asin" data-label="sin" data-inv-label="sin⁻¹">sin</button>
+        <button type="button" class="btn func trig-btn" data-act="sci-fn" data-v="cos(" data-fn="cos" data-inv-fn="acos" data-label="cos" data-inv-label="cos⁻¹">cos</button>
+        <button type="button" class="btn func trig-btn" data-act="sci-fn" data-v="tan(" data-fn="tan" data-inv-fn="atan" data-label="tan" data-inv-label="tan⁻¹">tan</button>
+        <button type="button" class="btn func" id="invToggle" data-act="sci-inv" aria-pressed="false" title="Funciones inversas">INV</button>
         <button type="button" class="btn operator" data-act="sci-token" data-v="/">/</button>
+
+        <button type="button" class="btn func" data-act="sci-fn" data-v="sec(">sec</button>
+        <button type="button" class="btn func" data-act="sci-fn" data-v="csc(">csc</button>
+        <button type="button" class="btn func" data-act="sci-fn" data-v="cot(">cot</button>
+        <button type="button" class="btn func" data-act="sci-token" data-v="pi">π</button>
+        <button type="button" class="btn operator" data-act="sci-token" data-v="*">×</button>
 
         <button type="button" class="btn func" data-act="sci-fn" data-v="log(">log</button>
         <button type="button" class="btn func" data-act="sci-fn" data-v="ln(">ln</button>
         <button type="button" class="btn func" data-act="sci-fn" data-v="sqrt(">√</button>
         <button type="button" class="btn func" data-act="sci-token" data-v="e">e</button>
-        <button type="button" class="btn operator" data-act="sci-token" data-v="*">×</button>
+        <button type="button" class="btn operator" data-act="sci-token" data-v="-">−</button>
 
         <button type="button" class="btn number" data-act="sci-token" data-v="7">7</button>
         <button type="button" class="btn number" data-act="sci-token" data-v="8">8</button>
         <button type="button" class="btn number" data-act="sci-token" data-v="9">9</button>
         <button type="button" class="btn func" data-act="sci-wrap" data-v="sq">x²</button>
-        <button type="button" class="btn operator" data-act="sci-token" data-v="-">−</button>
+        <button type="button" class="btn operator" data-act="sci-token" data-v="+">+</button>
 
         <button type="button" class="btn number" data-act="sci-token" data-v="4">4</button>
         <button type="button" class="btn number" data-act="sci-token" data-v="5">5</button>
         <button type="button" class="btn number" data-act="sci-token" data-v="6">6</button>
         <button type="button" class="btn func" data-act="sci-wrap" data-v="inv">1/x</button>
-        <button type="button" class="btn operator" data-act="sci-token" data-v="+">+</button>
+        <button type="button" class="btn number" data-act="sci-token" data-v=".">.</button>
 
         <button type="button" class="btn number" data-act="sci-token" data-v="1">1</button>
         <button type="button" class="btn number" data-act="sci-token" data-v="2">2</button>
         <button type="button" class="btn number" data-act="sci-token" data-v="3">3</button>
-        <button type="button" class="btn number" data-act="sci-token" data-v="0">0</button>
-        <button type="button" class="btn number" data-act="sci-token" data-v=".">.</button>
+        <button type="button" class="btn number sci-zero" data-act="sci-token" data-v="0">0</button>
 
         <button type="button" class="btn equal sci-eq" data-act="sci-eval">=</button>
       </div>

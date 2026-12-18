@@ -25,8 +25,20 @@ fn to_radians(x: f64) -> f64 {
     }
 }
 
+/// Convierte un resultado en radianes al modo de ángulo activo (DEG → grados).
+#[inline]
+fn from_radians(r: f64) -> f64 {
+    if is_angle_deg() {
+        r.to_degrees()
+    } else {
+        r
+    }
+}
+
 pub const PI: f64 = std::f64::consts::PI;
 pub const E: f64 = std::f64::consts::E;
+
+const NEAR_ZERO: f64 = 1e-15;
 
 #[inline]
 pub fn sin(x: f64) -> Option<f64> {
@@ -42,10 +54,64 @@ pub fn cos(x: f64) -> Option<f64> {
 pub fn tan(x: f64) -> Option<f64> {
     let r = to_radians(x);
     let c = r.cos();
-    if c.abs() < 1e-15 {
+    if c.abs() < NEAR_ZERO {
         None
     } else {
         Some(redondear(r.tan()))
+    }
+}
+
+#[inline]
+pub fn asin(x: f64) -> Option<f64> {
+    if !(-1.0..=1.0).contains(&x) {
+        None
+    } else {
+        Some(redondear(from_radians(x.asin())))
+    }
+}
+
+#[inline]
+pub fn acos(x: f64) -> Option<f64> {
+    if !(-1.0..=1.0).contains(&x) {
+        None
+    } else {
+        Some(redondear(from_radians(x.acos())))
+    }
+}
+
+#[inline]
+pub fn atan(x: f64) -> Option<f64> {
+    Some(redondear(from_radians(x.atan())))
+}
+
+#[inline]
+pub fn sec(x: f64) -> Option<f64> {
+    let c = to_radians(x).cos();
+    if c.abs() < NEAR_ZERO {
+        None
+    } else {
+        Some(redondear(1.0 / c))
+    }
+}
+
+#[inline]
+pub fn csc(x: f64) -> Option<f64> {
+    let s = to_radians(x).sin();
+    if s.abs() < NEAR_ZERO {
+        None
+    } else {
+        Some(redondear(1.0 / s))
+    }
+}
+
+#[inline]
+pub fn cot(x: f64) -> Option<f64> {
+    let r = to_radians(x);
+    let s = r.sin();
+    if s.abs() < NEAR_ZERO {
+        None
+    } else {
+        Some(redondear(r.cos() / s))
     }
 }
 
@@ -110,13 +176,43 @@ mod tests {
         assert_eq!(sin(90.0), Some(1.0));
         assert_eq!(cos(0.0), Some(1.0));
         assert!((sin(30.0).unwrap() - 0.5).abs() < 1e-8);
+        assert_eq!(tan(45.0), Some(1.0));
     }
 
     #[test]
     fn trig_en_radianes() {
         set_angle_deg(false);
         assert_eq!(sin(PI / 2.0), Some(1.0));
+        assert_eq!(cos(0.0), Some(1.0));
         set_angle_deg(true);
+    }
+
+    #[test]
+    fn inversas_en_grados() {
+        set_angle_deg(true);
+        assert_eq!(asin(1.0), Some(90.0));
+        assert_eq!(acos(1.0), Some(0.0));
+        assert_eq!(atan(1.0), Some(45.0));
+        assert_eq!(asin(0.5), Some(30.0));
+    }
+
+    #[test]
+    fn inversas_en_radianes() {
+        set_angle_deg(false);
+        assert_eq!(asin(1.0), Some(redondear(PI / 2.0)));
+        assert_eq!(atan(1.0), Some(redondear(PI / 4.0)));
+        set_angle_deg(true);
+    }
+
+    #[test]
+    fn reciprocas() {
+        set_angle_deg(true);
+        assert_eq!(sec(0.0), Some(1.0));
+        assert_eq!(csc(90.0), Some(1.0));
+        assert_eq!(cot(45.0), Some(1.0));
+        assert_eq!(sec(90.0), None);
+        assert_eq!(csc(0.0), None);
+        assert_eq!(cot(0.0), None);
     }
 
     #[test]
@@ -125,6 +221,10 @@ mod tests {
         assert_eq!(log10(0.0), None);
         assert_eq!(ln(-2.0), None);
         assert_eq!(inv(0.0), None);
+        assert_eq!(asin(2.0), None);
+        assert_eq!(acos(-1.5), None);
+        set_angle_deg(true);
+        assert_eq!(tan(90.0), None);
     }
 
     #[test]
