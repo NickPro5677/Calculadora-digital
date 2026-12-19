@@ -1,6 +1,6 @@
-# Calculadora digital
+# ING-CALC · Calculadora de ingeniería
 
-Calculadora web con UI de ingeniería, tres modos de uso y núcleo numérico en **Rust (WebAssembly)**. Pensada para el teléfono y el escritorio, sin instalar nada.
+Instrumento de cálculo para ingeniería: aritmética, funciones científicas y álgebra lineal, con núcleo numérico en **Rust (WebAssembly)**. Pensada para el teléfono y el escritorio, sin instalar nada.
 
 [![Pruebas](https://github.com/NickPro5677/Calculadora-digital/actions/workflows/test.yml/badge.svg)](https://github.com/NickPro5677/Calculadora-digital/actions/workflows/test.yml)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-green.svg)](LICENSE)
@@ -15,15 +15,15 @@ Calculadora web con UI de ingeniería, tres modos de uso y núcleo numérico en 
 La web es instalable como **PWA** (Añadir a la pantalla de inicio) y cachea los archivos para usarla sin red. El APK lleva la app completa (UI + WASM) y funciona **sin conexión** tras instalarse.
 
 <p>
-  <img src="docs/captura-clara.png" alt="Modo básica, tema claro" width="220">
-  <img src="docs/captura.png" alt="Modo básica, tema oscuro" width="220">
+  <img src="docs/captura-clara.png" alt="Modo aritmética, tema claro" width="220">
+  <img src="docs/captura.png" alt="Modo aritmética, tema oscuro" width="220">
   <img src="docs/captura-cientifica.png" alt="Modo científica" width="220">
-  <img src="docs/captura-ecuacion.png" alt="Modo ecuación" width="220">
+  <img src="docs/captura-ecuacion.png" alt="Modo álgebra" width="220">
 </p>
 
 ## Para qué sirve
 
-Hacer cuentas en el navegador o en Android: aritmética básica, funciones científicas y ecuaciones lineales de una variable (con paso a paso). Tema claro/oscuro y preferencias que se recuerdan entre visitas.
+Hacer cuentas de ingeniería en el navegador o en Android: aritmética, funciones científicas y ecuaciones lineales de una variable (con paso a paso). Lectura tipo instrumento, bitácora de operaciones, tema claro/oscuro y preferencias que se recuerdan entre visitas.
 
 ## Funciones
 
@@ -31,9 +31,9 @@ Hacer cuentas en el navegador o en Android: aritmética básica, funciones cient
 
 | Modo | Qué hace | Ejemplo |
 |---|---|---|
-| **Básica** | `+ − × /` encadenadas, `%`, `+/−` | `2 + 3 + 4 =` → `9` |
+| **Aritmética** | `+ − × /` encadenadas, `%`, `+/−` | `2 + 3 + 4 =` → `9` |
 | **Científica** | Expresiones con `sin cos tan` + inversas/`sec csc cot`, `log ln √ xʸ π e`, DEG/RAD | `sin(90)` → `1` · `asin(1)` → `90` |
-| **Ecuación** | Resuelve lineales en `x` y muestra el **paso a paso** | `2x+3=11` → `x = 4` |
+| **Álgebra** | Resuelve lineales en `x` y muestra el **paso a paso** | `2x+3=11` → `x = 4` |
 
 Guía detallada: [docs/MODOS.md](docs/MODOS.md).
 
@@ -42,7 +42,8 @@ Guía detallada: [docs/MODOS.md](docs/MODOS.md).
 - Errores claros (división por 0, dominio inválido, ecuación sin solución).
 - Redondeo a 8 decimales (evita `0.1 + 0.2 = 0.30000000000000004`).
 - Tema claro/oscuro, vibración en móviles compatibles, teclado físico.
-- Historial de las últimas 50 operaciones en `localStorage`.
+- Bitácora visible de las últimas operaciones; historial de 50 entradas en `localStorage`.
+- Notación de ingeniería en pantalla cuando el resultado es muy grande o muy pequeño.
 
 ## Cómo usarla
 
@@ -63,12 +64,12 @@ git clone https://github.com/NickPro5677/Calculadora-digital.git
 |---|---|
 | `0`–`9`, `.` o `,` | Número / decimal |
 | `+` `-` `*` `/` | Operadores |
-| `x` | Multiplica (básica/científica) o variable (ecuación) |
-| `Enter` | Calcular / evaluar / **Resolver** (ecuación) |
-| `=` | Igual; en ecuación inserta el `=` de la fórmula |
+| `x` | Multiplica (aritmética/científica) o variable (álgebra) |
+| `Enter` | Calcular / evaluar / **Resolver** (álgebra) |
+| `=` | Igual; en álgebra inserta el `=` de la fórmula |
 | `Backspace` | Borrar último carácter |
 | `Escape` o `Supr` | Limpiar (C) |
-| `%` | Porcentaje (básica) |
+| `%` | Porcentaje (aritmética) |
 | `( ) ^` | Paréntesis y potencia (científica) |
 
 ## Estructura
@@ -88,7 +89,7 @@ Calculadora-digital/
 │   ├── pkg/                   # WASM + puente embebido (generados)
 │   ├── calc.js                # Puente JS ↔ WASM
 │   ├── script.js              # Modos, teclados, tema, historial
-│   └── style.css              # UI de ingeniería
+│   └── style.css              # UI de instrumento de ingeniería
 ├── tests/                     # Pruebas del puente (node --test)
 ├── docs/                      # Capturas, modos e historial
 │   ├── MODOS.md
@@ -116,7 +117,7 @@ Calculadora-digital/
 
 ## Historial en el navegador
 
-Cada resultado se guarda en `localStorage` (`operationHistory`, máx. 50). En pantalla solo se ve la última operación. En la consola:
+Cada resultado se guarda en `localStorage` (`operationHistory`, máx. 50). La bitácora muestra las últimas operaciones y se puede vaciar. En la consola:
 
 ```js
 JSON.parse(localStorage.getItem('operationHistory'))
@@ -140,7 +141,7 @@ npm run build:apk   # requiere Android SDK → docs/app/calculadora-digital.apk
 
 | Documento | Contenido |
 |---|---|
-| [docs/MODOS.md](docs/MODOS.md) | Uso de Básica, Científica y Ecuación |
+| [docs/MODOS.md](docs/MODOS.md) | Uso de Aritmética, Científica y Álgebra |
 | [docs/HISTORIAL.md](docs/HISTORIAL.md) | Registro de PRs, etapas y `localStorage` |
 | [docs/app/README.md](docs/app/README.md) | Descarga e instalación del APK |
 

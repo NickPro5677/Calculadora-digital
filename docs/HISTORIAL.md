@@ -4,7 +4,7 @@ Registro de cambios relevantes y pull requests mergeados en [Calculadora-digital
 
 ## Estado actual (main)
 
-- **Versión funcional:** calculadora con tres modos (Básica, Científica, Ecuación), paso a paso, PWA y APK Android offline.
+- **Versión funcional:** calculadora de ingeniería con tres modos (Aritmética, Científica, Álgebra), paso a paso, bitácora, PWA y APK Android offline.
 - **Núcleo:** Rust → WebAssembly (`crates/calc-core`), UI en HTML/CSS/JS, empaquetado con Capacitor.
 - **Web:** https://nickpro5677.github.io/Calculadora-digital/
 - **APK:** [docs/app/calculadora-digital.apk](./app/calculadora-digital.apk)

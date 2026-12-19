@@ -10,6 +10,14 @@ const angleToggle = document.getElementById('angleToggle');
 const invToggle = document.getElementById('invToggle');
 const readoutTag = document.getElementById('readoutTag');
 const brandSpec = document.getElementById('brandSpec');
+const statusMode = document.getElementById('statusMode');
+const statusAngle = document.getElementById('statusAngle');
+const modeHint = document.getElementById('modeHint');
+const engReadout = document.getElementById('engReadout');
+const invFlag = document.getElementById('invFlag');
+const logList = document.getElementById('logList');
+const logEmpty = document.getElementById('logEmpty');
+const logClear = document.getElementById('logClear');
 const padBasic = document.getElementById('padBasic');
 const padSci = document.getElementById('padSci');
 const padEq = document.getElementById('padEq');
@@ -36,13 +44,14 @@ let invMode = false;
 const MAX_HISTORY = 50;
 let operationHistory = JSON.parse(localStorage.getItem('operationHistory')) || [];
 
-const THEME_COLORS = { light: '#e8eef4', dark: '#0b1219' };
+const THEME_COLORS = { light: '#c4b49a', dark: '#0c1014' };
 const OP_LABEL = { '+': '+', '-': '−', '*': '×', '/': '/' };
 const MODE_META = {
-  basic: { tag: 'OUT', spec: 'precisión · 8 dec' },
-  sci: { tag: 'EXPR', spec: 'científica · DEG/RAD' },
-  eq: { tag: 'EQ', spec: 'lineal · 1 variable' }
+  basic: { tag: 'OUT', spec: 'aritmética · 8 dec', code: 'ARIT', hint: 'Operaciones aritméticas encadenadas' },
+  sci: { tag: 'EXPR', spec: 'científica · DEG/RAD', code: 'CIEN', hint: 'Expresiones, trigonometría y análisis' },
+  eq: { tag: 'EQ', spec: 'álgebra · 1 variable', code: 'ALG', hint: 'Resuelve ax + b = c con procedimiento' }
 };
+const LOG_VISIBLE = 12;
 
 function formatOp(op) {
   return OP_LABEL[op] || op;
@@ -60,9 +69,36 @@ function syncThemeChrome(isDark) {
   }
 }
 
+function formatEngineering(value) {
+  const raw = String(value).trim();
+  if (!raw || raw === '-' || /[^\d.eE+\-]/.test(raw)) return '';
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n === 0) return '';
+  const abs = Math.abs(n);
+  if (abs >= 1e-3 && abs < 1e6) return '';
+  const exp = Math.floor(Math.log10(abs));
+  const engExp = Math.floor(exp / 3) * 3;
+  const mantissa = n / Math.pow(10, engExp);
+  const shown = Number(mantissa.toPrecision(6)).toString();
+  return shown + ' × 10^' + engExp;
+}
+
+function updateEngReadout(value, error) {
+  if (!engReadout) return;
+  const formatted = error ? '' : formatEngineering(value);
+  if (!formatted) {
+    engReadout.hidden = true;
+    engReadout.textContent = '';
+    return;
+  }
+  engReadout.hidden = false;
+  engReadout.textContent = 'ENG  ' + formatted;
+}
+
 function setDisplayValue(value, { error = false, pulse = false } = {}) {
   display.classList.toggle('is-error', error);
   display.value = value;
+  updateEngReadout(value, error);
   if (pulse && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     display.classList.remove('is-updating');
     void display.offsetWidth;
@@ -76,10 +112,23 @@ function syncActiveOperator(op) {
   });
 }
 
+function renderLog() {
+  if (!logList) return;
+  logList.innerHTML = '';
+  const items = operationHistory.slice(-LOG_VISIBLE).reverse();
+  items.forEach((entry) => {
+    const li = document.createElement('li');
+    li.textContent = entry;
+    logList.appendChild(li);
+  });
+  if (logEmpty) logEmpty.hidden = items.length > 0;
+}
+
 function pushHistory(entry) {
   operationHistory.push(entry);
   operationHistory = operationHistory.slice(-MAX_HISTORY);
   localStorage.setItem('operationHistory', JSON.stringify(operationHistory));
+  renderLog();
 }
 
 function vibrate(ms) {
@@ -147,6 +196,10 @@ function setMode(next) {
   const meta = MODE_META[next];
   readoutTag.textContent = meta.tag;
   brandSpec.textContent = meta.spec;
+  if (statusMode) statusMode.textContent = meta.code;
+  if (modeHint) modeHint.textContent = meta.hint;
+  if (statusAngle) statusAngle.textContent = next === 'sci' ? (angleDeg ? 'DEG' : 'RAD') : '—';
+  if (invFlag) invFlag.hidden = !(next === 'sci' && invMode);
 
   history.textContent = '';
   resetBasicState();
@@ -161,6 +214,7 @@ function syncAngleUi() {
   setAngleMode(angleDeg);
   angleToggle.textContent = angleDeg ? 'DEG' : 'RAD';
   angleToggle.setAttribute('aria-pressed', angleDeg ? 'true' : 'false');
+  if (statusAngle && mode === 'sci') statusAngle.textContent = angleDeg ? 'DEG' : 'RAD';
   localStorage.setItem('calculatorAngle', angleDeg ? 'deg' : 'rad');
 }
 
@@ -172,9 +226,11 @@ function syncInvUi() {
   trigButtons().forEach((btn) => {
     const fn = invMode ? btn.dataset.invFn : btn.dataset.fn;
     const label = invMode ? btn.dataset.invLabel : btn.dataset.label;
+    if (!fn || !label) return;
     btn.dataset.v = fn + '(';
     btn.textContent = label;
   });
+  if (invFlag) invFlag.hidden = !(mode === 'sci' && invMode);
 }
 
 // ==========================================
@@ -452,6 +508,15 @@ if (stepsClear) {
   });
 }
 
+if (logClear) {
+  logClear.addEventListener('click', () => {
+    operationHistory = [];
+    localStorage.setItem('operationHistory', JSON.stringify(operationHistory));
+    renderLog();
+    vibrate(20);
+  });
+}
+
 themeToggle.addEventListener('click', () => {
   document.body.classList.toggle('dark');
   const isDark = document.body.classList.contains('dark');
@@ -514,6 +579,8 @@ window.addEventListener('load', () => {
   syncAngleUi();
   invMode = false;
   syncInvUi();
+
+  renderLog();
 
   const savedMode = localStorage.getItem('calculatorMode');
   setMode(savedMode === 'sci' || savedMode === 'eq' ? savedMode : 'basic');
