@@ -1,5 +1,5 @@
 /* Service worker: cache de la app para uso sin conexión (GitHub Pages / PWA). */
-const CACHE = 'calc-digital-v1';
+const CACHE = 'calc-digital-v2';
 const ASSETS = [
   './',
   './index.html',

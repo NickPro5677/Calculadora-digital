@@ -1,10 +1,10 @@
 # Guía de modos
 
-La calculadora tiene tres modos. El selector está debajo de la cabecera **CALC**. La preferencia se guarda en `localStorage` (`calculatorMode`).
+La calculadora tiene tres modos. El selector está debajo de la cabecera **ING-CALC**. La preferencia se guarda en `localStorage` (`calculatorMode`).
 
-## Básica
+## Aritmética
 
-Operaciones aritméticas inmediatas, como una calculadora de bolsillo.
+Operaciones aritméticas inmediatas, como una calculadora de bolsillo. En el selector aparece como **ARIT**.
 
 - Operadores: `+`, `−`, `×`, `/`
 - Encadenadas: `2 + 3 +` calcula `5` y deja el `+` pendiente
@@ -14,6 +14,8 @@ Operaciones aritméticas inmediatas, como una calculadora de bolsillo.
 Ejemplo: `8 / 2 =` → `4`
 
 ## Científica
+
+En el selector aparece como **CIEN**.
 
 Entrada por **expresión**. Las teclas arman un texto que se evalúa al pulsar `=`.
 
@@ -41,9 +43,9 @@ Ejemplos:
 
 El núcleo Rust rechaza dominios inválidos (`sqrt(-1)`, `asin(2)`, `sec(90)`, `1/0`, etc.) y muestra **Error**.
 
-## Ecuación
+## Álgebra
 
-Resuelve **ecuaciones lineales de una variable** (`x`) y muestra el **procedimiento paso a paso**.
+En el selector aparece como **ALG**. Resuelve **ecuaciones lineales de una variable** (`x`) y muestra el **procedimiento paso a paso**.
 
 1. Arma la ecuación con dígitos, `x`, operadores y un `=` interno.
 2. Pulsa **Resolver** (o `Enter` en teclado).
@@ -69,7 +71,7 @@ No cubre sistemas 2×2 ni ecuaciones no lineales (`x*x=1`).
 
 ## Teclado físico
 
-| Tecla | Básica | Científica | Ecuación |
+| Tecla | Aritmética | Científica | Álgebra |
 |---|---|---|---|
 | `0`–`9` `.` `,` | dígitos | dígitos | dígitos |
 | `+ - * /` | operadores | tokens | tokens |
